@@ -390,8 +390,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 60000);
 
-    // Service Worker
+    // Service Worker з автооновленням при зміні версії
     if ('serviceWorker' in navigator) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let isRefreshing = false;
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController || isRefreshing) return;
+            isRefreshing = true;
+            window.location.reload();
+        });
+
         navigator.serviceWorker.register('service-worker.js')
             .then(registration => {
                 registration.update();
