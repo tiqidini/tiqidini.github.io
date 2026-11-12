@@ -9,17 +9,17 @@
     <meta http-equiv="Expires" content="0">
 
     <title>Героїчне протистояння</title>
-    <meta name="description" content="Лічильник днів героїчного протистояння українського народу.">
+    <meta name="description" content="Лічильник днів героїчного протистояння українського народу та календар українських свят.">
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="1.png">
     <link rel="apple-touch-icon" href="1.png">
-    <meta name="theme-color" content="#0057b7">
+    <meta name="theme-color" content="#061121">
 
     <!-- Open Graph -->
     <meta property="og:title" content="Героїчне протистояння">
-    <meta property="og:description" content="Скільки днів триває героїчне протистояння.">
+    <meta property="og:description" content="Скільки днів триває героїчне протистояння та календар українських свят.">
     <meta property="og:image" content="1.png">
     <meta property="og:type" content="website">
 
@@ -27,24 +27,94 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@400;600;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-    <div class="background" aria-hidden="true"></div>
+    <div class="background" aria-hidden="true">
+        <div class="aurora-orb orb-blue"></div>
+        <div class="aurora-orb orb-gold"></div>
+        <div class="aurora-orb orb-deep"></div>
+    </div>
     <canvas id="particles" aria-hidden="true"></canvas>
 
-    <div class="container">
-        <main class="card">
-            <div class="logo-container">
-                <img src="1.png" alt="Логотип" class="logo">
-            </div>
-            <h1 id="message" aria-live="polite">Завантаження...</h1>
-        </main>
-    </div>
+    <main class="container">
+        <div class="card-scene" id="card-scene">
+            <div class="card-inner" id="card-inner">
+                <!-- Лицьова сторона: Лічильник -->
+                <section class="card-face card-front" aria-label="Лічильник днів">
+                    <div class="card-glare" aria-hidden="true"></div>
 
+                    <header class="card-header">
+                        <span class="current-date" id="current-date">—</span>
+                        <div class="mode-switch" role="tablist" aria-label="Перемикач режиму">
+                            <button type="button" class="mode-btn is-active" data-flip="front" role="tab" aria-selected="true">
+                                Лічильник
+                            </button>
+                            <button type="button" class="mode-btn" data-flip="back" role="tab" aria-selected="false">
+                                Свята
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="front-body">
+                        <div class="logo-container">
+                            <img src="1.png" alt="Логотип" class="logo">
+                        </div>
+
+                        <h1 id="message" aria-live="polite">
+                            <span class="message-kicker">Сьогодні</span>
+                            <span class="days-wrapper">
+                                <span class="days">0</span>
+                            </span>
+                            <span class="label">доба</span>
+                            <span class="message-sub">героїчного протистояння</span>
+                        </h1>
+
+                        <div class="holiday-spotlight" id="holiday-spotlight" role="button" tabindex="0"
+                            title="Натисніть, щоб відкрити календар свят">
+                            <!-- Заповнюється динамічно через app.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Зворотна сторона: Календар свят -->
+                <section class="card-face card-back" aria-label="Календар українських свят" aria-hidden="true">
+                    <div class="card-glare" aria-hidden="true"></div>
+
+                    <header class="card-header">
+                        <div class="back-title-group">
+                            <h2 class="back-title">Календар свят</h2>
+                            <span class="back-subtitle" id="holidays-count">Українські дати</span>
+                        </div>
+                        <div class="mode-switch" role="tablist" aria-label="Перемикач режиму">
+                            <button type="button" class="mode-btn" data-flip="front" role="tab" aria-selected="false">
+                                Лічильник
+                            </button>
+                            <button type="button" class="mode-btn is-active" data-flip="back" role="tab" aria-selected="true">
+                                Свята
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="filter-bar" id="holiday-filters" role="group" aria-label="Фільтр категорій свят">
+                        <button type="button" class="filter-chip is-active" data-category="all">Усі</button>
+                        <button type="button" class="filter-chip" data-category="state">Державні</button>
+                        <button type="button" class="filter-chip" data-category="military">Військові</button>
+                        <button type="button" class="filter-chip" data-category="church">Церковні</button>
+                    </div>
+
+                    <div class="holidays-list" id="holidays-list">
+                        <!-- Заповнюється динамічно через app.js -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="holidays.js"></script>
     <script src="app.js"></script>
 </body>
 

@@ -1,42 +1,20 @@
-const CACHE_NAME = 'my-site-cache-v1';
+const CACHE_NAME = 'heroic-counter-v2';
 const urlsToCache = [
-    '/',
-    '/index.html',
-    '/styles.css',
-    '/app.js',
-    '/icon-192x192.png'
+    './',
+    './index.html',
+    './styles.css',
+    './holidays.js',
+    './app.js',
+    './manifest.json',
+    './1.png'
 ];
 
 self.addEventListener('install', function (event) {
+    self.skipWaiting();
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(function (cache) {
-                return cache.addAll(urlsToCache);
-            })
-    );
-});
-
-self.addEventListener('fetch', function (event) {
-    event.respondWith(
-        caches.match(event.request)
-            .then(function (response) {
-                if (response) {
-                    return response;
-                }
-                return fetch(event.request).then(
-                    function (response) {
-                        if (!response || response.status !== 200 || response.type !== 'basic') {
-                            return response;
-                        }
-                        var responseToCache = response.clone();
-                        caches.open(CACHE_NAME)
-                            .then(function (cache) {
-                                cache.put(event.request, responseToCache);
-                            });
-                        return response;
-                    }
-                );
-            })
+        caches.open(CACHE_NAME).then(function (cache) {
+            return cache.addAll(urlsToCache);
+        })
     );
 });
 
@@ -50,20 +28,52 @@ self.addEventListener('activate', function (event) {
                     }
                 })
             );
+        }).then(function () {
+            return self.clients.claim();
         })
+    );
+});
+
+self.addEventListener('fetch', function (event) {
+    if (event.request.method !== 'GET') return;
+
+    const requestUrl = new URL(event.request.url);
+    if (requestUrl.origin !== self.location.origin) {
+        return;
+    }
+
+    // Network-first для локальних ресурсів, з fallback на кеш для офлайн-режиму
+    event.respondWith(
+        fetch(event.request)
+            .then(function (response) {
+                if (response && response.status === 200 && response.type === 'basic') {
+                    const responseToCache = response.clone();
+                    caches.open(CACHE_NAME).then(function (cache) {
+                        cache.put(event.request, responseToCache);
+                    });
+                }
+                return response;
+            })
+            .catch(function () {
+                return caches.match(event.request);
+            })
     );
 });
 
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'UPDATE_ICON') {
-        // Обновляем иконку в манифесте
-        self.registration.getManifest().then(manifest => {
-            manifest.icons = [{
-                src: event.data.iconUrl,
-                sizes: '192x192 512x512',
-                type: 'image/png'
-            }];
-            self.registration.updateManifest(manifest);
-        });
+        if (self.registration && typeof self.registration.getManifest === 'function') {
+            self.registration.getManifest().then(manifest => {
+                if (!manifest) return;
+                manifest.icons = [{
+                    src: event.data.iconUrl,
+                    sizes: '192x192 512x512',
+                    type: 'image/png'
+                }];
+                if (typeof self.registration.updateManifest === 'function') {
+                    self.registration.updateManifest(manifest);
+                }
+            }).catch(() => {});
+        }
     }
 });

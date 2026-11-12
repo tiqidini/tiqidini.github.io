@@ -3,8 +3,8 @@
     "short_name": "Протистояння",
     "start_url": "index.html",
     "display": "standalone",
-    "background_color": "#0057b7",
-    "theme_color": "#0057b7",
+    "background_color": "#061121",
+    "theme_color": "#061121",
     "icons": [
         {
             "src": "1.png",
@@ -12,5 +12,5 @@
             "type": "image/png"
         }
     ],
-    "version": "1.0.6"
+    "version": "2.0.0"
 }
