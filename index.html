@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -15,6 +15,8 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="1.png">
     <link rel="apple-touch-icon" href="1.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#061121">
 
     <!-- Open Graph -->
@@ -60,18 +62,39 @@
                     </header>
 
                     <div class="front-body">
-                        <div class="logo-container">
-                            <img src="1.png" alt="Логотип" class="logo">
+                        <div class="logo-stage">
+                            <div class="logo-medallion">
+                                <img src="1.png" alt="Шеврон" class="logo">
+                            </div>
                         </div>
 
-                        <h1 id="message" aria-live="polite">
-                            <span class="message-kicker">Сьогодні</span>
-                            <span class="days-wrapper">
-                                <span class="days">0</span>
-                            </span>
-                            <span class="label">доба</span>
-                            <span class="message-sub">героїчного протистояння</span>
-                        </h1>
+                        <div class="counter-hero">
+                            <h1 id="message" aria-live="polite">
+                                <span class="message-kicker">Сьогодні</span>
+                                <span class="days-wrapper">
+                                    <span class="days">0</span>
+                                </span>
+                                <span class="label">доба</span>
+                                <span class="message-sub">героїчного протистояння</span>
+                            </h1>
+
+                            <div class="elapsed-strip" id="elapsed-strip" aria-label="Тривалість протистояння">
+                                <div class="elapsed-cell">
+                                    <span class="elapsed-value" id="elapsed-years">0</span>
+                                    <span class="elapsed-unit" id="elapsed-years-label">років</span>
+                                </div>
+                                <span class="elapsed-divider" aria-hidden="true"></span>
+                                <div class="elapsed-cell">
+                                    <span class="elapsed-value" id="elapsed-months">0</span>
+                                    <span class="elapsed-unit" id="elapsed-months-label">місяців</span>
+                                </div>
+                                <span class="elapsed-divider" aria-hidden="true"></span>
+                                <div class="elapsed-cell">
+                                    <span class="elapsed-value" id="elapsed-days">0</span>
+                                    <span class="elapsed-unit" id="elapsed-days-label">днів</span>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="holiday-spotlight" id="holiday-spotlight" role="button" tabindex="0"
                             title="Натисніть, щоб відкрити календар свят">

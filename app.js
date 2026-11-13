@@ -23,6 +23,38 @@ function getHeroicDaysCount(referenceDate) {
     return Math.max(1, diffDays + 1);
 }
 
+function pluralizeUk(value, one, few, many) {
+    const mod10 = value % 10;
+    const mod100 = value % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+}
+
+function getElapsedBreakdown(referenceDate) {
+    const now = referenceDate || new Date();
+    const start = new Date(2022, 1, 24);
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (end <= start) return { years: 0, months: 0, days: 0 };
+
+    let years = end.getFullYear() - start.getFullYear();
+    let months = end.getMonth() - start.getMonth();
+    let days = end.getDate() - start.getDate();
+
+    if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+        days += prevMonthDays;
+    }
+
+    if (months < 0) {
+        years -= 1;
+        months += 12;
+    }
+
+    return { years, months, days };
+}
+
 function formatUkrainianDate(date, withWeekday = true) {
     const options = withWeekday
         ? { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' }
@@ -33,16 +65,13 @@ function formatUkrainianDate(date, withWeekday = true) {
 function formatDaysUntil(days) {
     if (days === 0) return 'Сьогодні';
     if (days === 1) return 'Завтра';
-    const mod10 = days % 10;
-    const mod100 = days % 100;
-    if (mod10 === 1 && mod100 !== 11) return `через ${days} день`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `через ${days} дні`;
-    return `через ${days} днів`;
+    return `через ${days} ${pluralizeUk(days, 'день', 'дні', 'днів')}`;
 }
 
 function updateDays(animate = false) {
     const now = new Date();
     const diffDays = getHeroicDaysCount(now);
+    const breakdown = getElapsedBreakdown(now);
 
     const dateEl = document.getElementById('current-date');
     if (dateEl) {
@@ -57,6 +86,20 @@ function updateDays(animate = false) {
             daysElement.textContent = diffDays;
         }
     }
+
+    const yearsEl = document.getElementById('elapsed-years');
+    const yearsLabelEl = document.getElementById('elapsed-years-label');
+    const monthsEl = document.getElementById('elapsed-months');
+    const monthsLabelEl = document.getElementById('elapsed-months-label');
+    const elapsedDaysEl = document.getElementById('elapsed-days');
+    const elapsedDaysLabelEl = document.getElementById('elapsed-days-label');
+
+    if (yearsEl) yearsEl.textContent = breakdown.years;
+    if (yearsLabelEl) yearsLabelEl.textContent = pluralizeUk(breakdown.years, 'рік', 'роки', 'років');
+    if (monthsEl) monthsEl.textContent = breakdown.months;
+    if (monthsLabelEl) monthsLabelEl.textContent = pluralizeUk(breakdown.months, 'місяць', 'місяці', 'місяців');
+    if (elapsedDaysEl) elapsedDaysEl.textContent = breakdown.days;
+    if (elapsedDaysLabelEl) elapsedDaysLabelEl.textContent = pluralizeUk(breakdown.days, 'день', 'дні', 'днів');
 }
 
 function renderHolidaySpotlight(holidayData) {
@@ -140,15 +183,18 @@ function createIcon() {
     canvas.height = 192;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#061121';
+    ctx.fillStyle = '#eef3fa';
     ctx.fillRect(0, 0, 192, 192);
 
     const img = new Image();
     img.onload = function () {
-        const size = 192 * 0.86;
-        const horizontalPosition = (192 - size) / 2;
-        const verticalPosition = (192 - size) / 2 + 6;
-        ctx.drawImage(img, horizontalPosition, verticalPosition, size, size);
+        const maxSide = 192 * 0.78;
+        const aspect = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+        const drawHeight = maxSide;
+        const drawWidth = maxSide * aspect;
+        const horizontalPosition = (192 - drawWidth) / 2;
+        const verticalPosition = (192 - drawHeight) / 2 + 4;
+        ctx.drawImage(img, horizontalPosition, verticalPosition, drawWidth, drawHeight);
 
         const newIconUrl = canvas.toDataURL('image/png');
         updateIconLinks(newIconUrl);

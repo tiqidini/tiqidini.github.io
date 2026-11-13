@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v2';
+const CACHE_NAME = 'heroic-counter-v3';
 const urlsToCache = [
     './',
     './index.html',
