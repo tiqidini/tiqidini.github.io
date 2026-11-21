@@ -1,4 +1,5 @@
-const CACHE_NAME = 'heroic-counter-v5';
+const CACHE_NAME = 'heroic-counter-v6';
+const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
     './index.html',
@@ -26,7 +27,7 @@ self.addEventListener('activate', function (event) {
         caches.keys().then(function (cacheNames) {
             return Promise.all(
                 cacheNames.map(function (cacheName) {
-                    if (cacheName !== CACHE_NAME) {
+                    if (cacheName !== CACHE_NAME && cacheName !== FONT_CACHE_NAME) {
                         return caches.delete(cacheName);
                     }
                 })
@@ -41,6 +42,43 @@ self.addEventListener('fetch', function (event) {
     if (event.request.method !== 'GET') return;
 
     const requestUrl = new URL(event.request.url);
+
+    // Кешування веб-шрифтів Google Fonts для читабельності офлайн
+    if (requestUrl.origin === 'https://fonts.gstatic.com') {
+        event.respondWith(
+            caches.open(FONT_CACHE_NAME).then(function (cache) {
+                return cache.match(event.request).then(function (cached) {
+                    if (cached) return cached;
+                    return fetch(event.request).then(function (response) {
+                        if (response && (response.status === 200 || response.type === 'opaque')) {
+                            cache.put(event.request, response.clone());
+                        }
+                        return response;
+                    });
+                });
+            })
+        );
+        return;
+    }
+
+    if (requestUrl.origin === 'https://fonts.googleapis.com') {
+        event.respondWith(
+            caches.open(FONT_CACHE_NAME).then(function (cache) {
+                return fetch(event.request)
+                    .then(function (response) {
+                        if (response && (response.status === 200 || response.type === 'opaque')) {
+                            cache.put(event.request, response.clone());
+                        }
+                        return response;
+                    })
+                    .catch(function () {
+                        return cache.match(event.request);
+                    });
+            })
+        );
+        return;
+    }
+
     if (requestUrl.origin !== self.location.origin) {
         return;
     }

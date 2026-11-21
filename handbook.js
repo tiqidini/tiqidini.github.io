@@ -9,6 +9,63 @@
             .replace(/"/g, '&quot;');
     }
 
+    const FONT_SCALES = {
+        sm: 0.92,
+        md: 1,
+        lg: 1.13
+    };
+
+    function hasBalancedParens(str) {
+        let depth = 0;
+        for (const ch of str) {
+            if (ch === '(') depth++;
+            else if (ch === ')') depth--;
+            if (depth < 0) return false;
+        }
+        return depth === 0;
+    }
+
+    function formatLeadText(text) {
+        // 1. Заголовок перед двокрапкою (без розриву речень чи тире/лапок до двокрапки)
+        const colonMatch = text.match(/^([^;«»—]{3,66}):\s+(.+)$/);
+        if (colonMatch && hasBalancedParens(colonMatch[1]) && !/\.\s+[А-ЯІЇЄҐA-Z]/.test(colonMatch[1])) {
+            return `<strong class="point-lead">${escapeHtml(colonMatch[1])}:</strong> ${escapeHtml(colonMatch[2])}`;
+        }
+
+        // 2. Стрілка (наприклад, ст. 302: Офіцер → ...)
+        const arrowMatch = text.match(/^([^.;:«»—]{3,54})\s+→\s+(.+)$/);
+        if (arrowMatch && hasBalancedParens(arrowMatch[1])) {
+            return `<strong class="point-lead">${escapeHtml(arrowMatch[1])}</strong> <span class="point-arrow" aria-hidden="true">→</span> ${escapeHtml(arrowMatch[2])}`;
+        }
+
+        // 3. Ключова умова перед довгим тире (наприклад, «При сигналі тривоги — ...»)
+        const dashMatch = text.match(/^([^.;:«»]{3,58})\s+—\s+(.+)$/);
+        if (dashMatch && hasBalancedParens(dashMatch[1])) {
+            return `<strong class="point-lead">${escapeHtml(dashMatch[1])}</strong> — ${escapeHtml(dashMatch[2])}`;
+        }
+
+        return escapeHtml(text);
+    }
+
+    function renderReadableList(items, options = {}) {
+        const { className = 'read-list', highlightLeads = true } = options;
+        const isLong = items.length >= 6;
+        const listClasses = [className, 'read-list', isLong ? 'read-list-divided' : ''].filter(Boolean).join(' ');
+
+        const rows = items.map(raw => {
+            const str = String(raw);
+            const numMatch = str.match(/^(\d+)\)\s+(.+)$/);
+            if (numMatch) {
+                const bodyHtml = highlightLeads ? formatLeadText(numMatch[2]) : escapeHtml(numMatch[2]);
+                return `<li class="read-item is-numbered"><span class="read-item-num">${escapeHtml(numMatch[1])}</span><span class="read-item-text">${bodyHtml}</span></li>`;
+            }
+            const bodyHtml = highlightLeads ? formatLeadText(str) : escapeHtml(str);
+            return `<li class="read-item"><span class="read-item-dot" aria-hidden="true"></span><span class="read-item-text">${bodyHtml}</span></li>`;
+        }).join('');
+
+        return `<ul class="${listClasses}">${rows}</ul>`;
+    }
+
     function initHandbook() {
         const root = document.getElementById('handbook-root');
         const data = global.HANDBOOK_DATA;
@@ -26,13 +83,31 @@
             trainerDeck: [],
             trainerIndex: 0,
             trainerFlipped: false,
-            knownIds: new Set()
+            knownIds: new Set(),
+            fontSize: 'md'           // 'sm' | 'md' | 'lg'
         };
 
         try {
             const saved = JSON.parse(localStorage.getItem('handbook_known_cards') || '[]');
             if (Array.isArray(saved)) saved.forEach(id => state.knownIds.add(id));
+            const savedFont = localStorage.getItem('handbook_font_size');
+            if (savedFont && FONT_SCALES[savedFont]) {
+                state.fontSize = savedFont;
+            }
         } catch (_) {}
+
+        function applyFontScale() {
+            const scale = FONT_SCALES[state.fontSize] || 1;
+            document.documentElement.style.setProperty('--read-scale', String(scale));
+        }
+
+        function saveFontSize() {
+            try {
+                localStorage.setItem('handbook_font_size', state.fontSize);
+            } catch (_) {}
+        }
+
+        applyFontScale();
 
         function saveKnown() {
             try {
@@ -58,6 +133,19 @@
 
         buildTrainerDeck(false);
 
+        function renderFontSizeBar() {
+            return `
+                <div class="hb-read-bar" aria-label="Налаштування шрифту для читання">
+                    <span class="hb-read-label">Розмір тексту</span>
+                    <div class="font-size-group" role="group" aria-label="Розмір шрифту">
+                        <button type="button" class="font-size-btn ${state.fontSize === 'sm' ? 'is-active' : ''}" data-font-size="sm" aria-label="Компактний шрифт" title="Компактний">А−</button>
+                        <button type="button" class="font-size-btn ${state.fontSize === 'md' ? 'is-active' : ''}" data-font-size="md" aria-label="Звичайний шрифт" title="Комфортний">А</button>
+                        <button type="button" class="font-size-btn ${state.fontSize === 'lg' ? 'is-active' : ''}" data-font-size="lg" aria-label="Збільшений шрифт" title="Великий">А+</button>
+                    </div>
+                </div>
+            `;
+        }
+
         function renderWeaponsSection() {
             const weapon = data.WEAPONS[state.weaponId];
             if (!weapon.parts.some(p => p.id === state.activePartId)) {
@@ -75,6 +163,8 @@
                         АКС-74У · 5,45 мм
                     </button>
                 </div>
+
+                ${renderFontSizeBar()}
 
                 <div class="weapon-header-block">
                     <h3 class="weapon-title">${escapeHtml(weapon.fullName)}</h3>
@@ -105,9 +195,7 @@
                     </div>
                     <p class="inspector-purpose">${escapeHtml(activePart.purpose)}</p>
                     <div class="inspector-details-title">Склад і деталі вузла:</div>
-                    <ul class="inspector-details">
-                        ${activePart.details.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
-                    </ul>
+                    ${renderReadableList(activePart.details, { className: 'inspector-details', highlightLeads: false })}
                     <div class="inspector-tip">
                         <span class="tip-label">Запам’ятати:</span> ${escapeHtml(activePart.tip)}
                     </div>
@@ -177,9 +265,7 @@
                             <span class="study-badge">${escapeHtml(card.badge)}</span>
                         </div>
                         <h4 class="study-title">${escapeHtml(card.title)}</h4>
-                        <ul class="study-list">
-                            ${card.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
-                        </ul>
+                        ${renderReadableList(card.items, { className: 'study-list', highlightLeads: true })}
                     </article>
                 `).join('') : '<div class="empty-state">За вашим запитом у конспекті нічого не знайдено.</div>';
             } else {
@@ -192,9 +278,7 @@
                             <span class="article-num">${escapeHtml(art.num)}</span>
                             <span class="article-tag">${escapeHtml(art.tag)}</span>
                         </div>
-                        <ul class="article-points">
-                            ${art.points.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
-                        </ul>
+                        ${renderReadableList(art.points, { className: 'article-points', highlightLeads: true })}
                     </article>
                 `).join('') : '<div class="empty-state">За вашим запитом статей не знайдено.</div>';
             }
@@ -203,6 +287,8 @@
                 <div class="hb-subbar hb-subbar-scroll">
                     ${topicButtons}
                 </div>
+
+                ${renderFontSizeBar()}
 
                 <div class="statute-header">
                     <h3 class="weapon-title">${escapeHtml(st.title)}</h3>
@@ -249,6 +335,8 @@
                     <button type="button" class="hb-pill ${state.trainerTopic === 'weapon_law' ? 'is-active' : ''}" data-topic="weapon_law">Ст. 20–25</button>
                     <button type="button" class="hb-pill ${state.trainerTopic === 'duty' ? 'is-active' : ''}" data-topic="duty">Наряд</button>
                 </div>
+
+                ${renderFontSizeBar()}
 
                 <div class="trainer-progress">
                     <div class="trainer-progress-top">
@@ -359,6 +447,20 @@
         }
 
         root.addEventListener('click', (e) => {
+            const fontBtn = e.target.closest('[data-font-size]');
+            if (fontBtn) {
+                const nextSize = fontBtn.dataset.fontSize;
+                if (FONT_SCALES[nextSize]) {
+                    state.fontSize = nextSize;
+                    applyFontScale();
+                    saveFontSize();
+                    root.querySelectorAll('[data-font-size]').forEach(btn => {
+                        btn.classList.toggle('is-active', btn.dataset.fontSize === state.fontSize);
+                    });
+                }
+                return;
+            }
+
             const secBtn = e.target.closest('[data-hb-section]');
             if (secBtn) {
                 state.section = secBtn.dataset.hbSection;
