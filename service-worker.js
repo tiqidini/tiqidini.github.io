@@ -1,9 +1,12 @@
-const CACHE_NAME = 'heroic-counter-v3';
+const CACHE_NAME = 'heroic-counter-v4';
 const urlsToCache = [
     './',
     './index.html',
     './styles.css',
     './holidays.js',
+    './handbook-data.js',
+    './weapon-svg.js',
+    './handbook.js',
     './app.js',
     './manifest.json',
     './1.png'
@@ -42,7 +45,6 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 
-    // Network-first для локальних ресурсів, з fallback на кеш для офлайн-режиму
     event.respondWith(
         fetch(event.request)
             .then(function (response) {

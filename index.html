@@ -9,7 +9,7 @@
     <meta http-equiv="Expires" content="0">
 
     <title>Героїчне протистояння</title>
-    <meta name="description" content="Лічильник днів героїчного протистояння українського народу та календар українських свят.">
+    <meta name="description" content="Лічильник днів героїчного протистояння, календар українських свят та довідник військовослужбовця (ПМ, АКС-74У, Статут ЗСУ).">
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
@@ -21,7 +21,7 @@
 
     <!-- Open Graph -->
     <meta property="og:title" content="Героїчне протистояння">
-    <meta property="og:description" content="Скільки днів триває героїчне протистояння та календар українських свят.">
+    <meta property="og:description" content="Лічильник днів, календар свят та довідник (ПМ, АКС-74У, Статут ЗСУ).">
     <meta property="og:image" content="1.png">
     <meta property="og:type" content="website">
 
@@ -44,22 +44,27 @@
 
     <main class="container">
         <div class="card-scene" id="card-scene">
-            <div class="card-inner" id="card-inner">
-                <!-- Лицьова сторона: Лічильник -->
-                <section class="card-face card-front" aria-label="Лічильник днів">
-                    <div class="card-glare" aria-hidden="true"></div>
+            <div class="card-shell" id="card-shell">
+                <div class="card-glare" aria-hidden="true"></div>
 
-                    <header class="card-header">
+                <!-- Єдина верхня 3-вкладочна навігація -->
+                <nav class="top-nav" role="tablist" aria-label="Основна навігація">
+                    <button type="button" class="top-nav-btn is-active" data-tab="counter" role="tab" aria-selected="true">
+                        Лічильник
+                    </button>
+                    <button type="button" class="top-nav-btn" data-tab="holidays" role="tab" aria-selected="false">
+                        Свята
+                    </button>
+                    <button type="button" class="top-nav-btn" data-tab="handbook" role="tab" aria-selected="false">
+                        Довідник
+                    </button>
+                </nav>
+
+                <!-- Вкладка 1: Лічильник -->
+                <section class="tab-panel is-active" id="view-counter" data-panel="counter" aria-label="Лічильник днів">
+                    <div class="date-strip">
                         <span class="current-date" id="current-date">—</span>
-                        <div class="mode-switch" role="tablist" aria-label="Перемикач режиму">
-                            <button type="button" class="mode-btn is-active" data-flip="front" role="tab" aria-selected="true">
-                                Лічильник
-                            </button>
-                            <button type="button" class="mode-btn" data-flip="back" role="tab" aria-selected="false">
-                                Свята
-                            </button>
-                        </div>
-                    </header>
+                    </div>
 
                     <div class="front-body">
                         <div class="logo-stage">
@@ -103,22 +108,12 @@
                     </div>
                 </section>
 
-                <!-- Зворотна сторона: Календар свят -->
-                <section class="card-face card-back" aria-label="Календар українських свят" aria-hidden="true">
-                    <div class="card-glare" aria-hidden="true"></div>
-
-                    <header class="card-header">
+                <!-- Вкладка 2: Календар свят -->
+                <section class="tab-panel" id="view-holidays" data-panel="holidays" aria-label="Календар українських свят" hidden>
+                    <header class="panel-head">
                         <div class="back-title-group">
                             <h2 class="back-title">Календар свят</h2>
                             <span class="back-subtitle" id="holidays-count">Українські дати</span>
-                        </div>
-                        <div class="mode-switch" role="tablist" aria-label="Перемикач режиму">
-                            <button type="button" class="mode-btn" data-flip="front" role="tab" aria-selected="false">
-                                Лічильник
-                            </button>
-                            <button type="button" class="mode-btn is-active" data-flip="back" role="tab" aria-selected="true">
-                                Свята
-                            </button>
                         </div>
                     </header>
 
@@ -133,11 +128,21 @@
                         <!-- Заповнюється динамічно через app.js -->
                     </div>
                 </section>
+
+                <!-- Вкладка 3: Довідник (Зброя, Статут ЗСУ, Тренажер) -->
+                <section class="tab-panel" id="view-handbook" data-panel="handbook" aria-label="Довідник: Зброя та Статут ЗСУ" hidden>
+                    <div class="handbook-root" id="handbook-root">
+                        <!-- Заповнюється динамічно через handbook.js -->
+                    </div>
+                </section>
             </div>
         </div>
     </main>
 
     <script src="holidays.js"></script>
+    <script src="handbook-data.js"></script>
+    <script src="weapon-svg.js"></script>
+    <script src="handbook.js"></script>
     <script src="app.js"></script>
 </body>
 

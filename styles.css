@@ -1,14 +1,15 @@
 :root {
     --ua-blue: #0057b7;
+    --ua-blue-bright: #1e7be6;
     --ua-gold: #ffd700;
     --bg-deep: #050f20;
     --bg-mid: #0a1c38;
-    --glass-bg: linear-gradient(155deg, rgba(16, 40, 78, 0.72) 0%, rgba(7, 17, 36, 0.88) 100%);
+    --glass-bg: linear-gradient(155deg, rgba(16, 40, 78, 0.76) 0%, rgba(7, 17, 36, 0.9) 100%);
     --glass-border: rgba(255, 255, 255, 0.17);
     --glass-highlight: rgba(255, 255, 255, 0.28);
     --text-primary: #f7faff;
-    --text-secondary: #aec3de;
-    --text-muted: #7a93b4;
+    --text-secondary: #b4c7e2;
+    --text-muted: #7f98b8;
     --mouse-x: 50%;
     --mouse-y: 50%;
 }
@@ -78,30 +79,18 @@ body {
 }
 
 @keyframes driftBlue {
-    0% {
-        transform: translate(0, 0) scale(1);
-    }
-    100% {
-        transform: translate(10vw, 7vh) scale(1.1);
-    }
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(10vw, 7vh) scale(1.1); }
 }
 
 @keyframes driftGold {
-    0% {
-        transform: translate(0, 0) scale(1);
-    }
-    100% {
-        transform: translate(-9vw, -8vh) scale(1.12);
-    }
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-9vw, -8vh) scale(1.12); }
 }
 
 @keyframes driftDeep {
-    0% {
-        transform: translate(-10%, -5%) scale(0.95);
-    }
-    100% {
-        transform: translate(10%, 10%) scale(1.1);
-    }
+    0% { transform: translate(-10%, -5%) scale(0.95); }
+    100% { transform: translate(10%, 10%) scale(1.1); }
 }
 
 #particles {
@@ -134,13 +123,19 @@ body {
 .card-scene {
     width: 100%;
     max-width: 460px;
-    height: min(690px, 100%);
+    height: min(700px, 100%);
     max-height: 100%;
     transform-style: preserve-3d;
-    will-change: transform;
+    will-change: transform, max-width;
     opacity: 0;
     transform: translateY(20px) scale(0.985);
     animation: sceneEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-scene.is-expanded {
+    max-width: 780px;
+    height: min(860px, 94dvh);
 }
 
 @keyframes sceneEnter {
@@ -150,22 +145,10 @@ body {
     }
 }
 
-.card-inner {
+.card-shell {
     position: relative;
     width: 100%;
     height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.card-inner.is-flipped {
-    transform: rotateY(180deg);
-}
-
-/* Скляні грані картки */
-.card-face {
-    position: absolute;
-    inset: 0;
     display: flex;
     flex-direction: column;
     background: var(--glass-bg);
@@ -176,134 +159,114 @@ body {
     box-shadow:
         0 26px 64px rgba(0, 0, 0, 0.56),
         inset 0 1px 0 var(--glass-highlight);
-    padding: 24px 26px 26px;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+    padding: 20px 24px 24px;
     overflow: hidden;
 }
 
-.card-front {
-    z-index: 2;
-    pointer-events: auto;
-}
-
-.card-back {
-    transform: rotateY(180deg);
-    z-index: 1;
-    pointer-events: none;
-}
-
-.card-inner.is-flipped .card-front {
-    pointer-events: none;
-}
-
-.card-inner.is-flipped .card-back {
-    pointer-events: auto;
-}
-
-/* Динамічний відблиск скла за курсором */
 .card-glare {
     position: absolute;
     inset: 0;
     border-radius: inherit;
     background: radial-gradient(
-        420px circle at var(--mouse-x) var(--mouse-y),
-        rgba(255, 255, 255, 0.12),
+        460px circle at var(--mouse-x) var(--mouse-y),
+        rgba(255, 255, 255, 0.11),
         transparent 55%
     );
     pointer-events: none;
     z-index: 0;
-    transition: opacity 0.3s ease;
 }
 
-/* Шапка картки */
-.card-header {
+/* Верхня 3-вкладочна навігація */
+.top-nav {
     position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-.current-date {
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--text-secondary);
-}
-
-.back-title-group {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.back-title {
-    margin: 0;
-    font-family: 'Unbounded', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-}
-
-.back-subtitle {
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--text-muted);
-}
-
-/* Перемикач Лічильник / Свята */
-.mode-switch {
-    display: inline-flex;
-    padding: 3px;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.12);
     flex-shrink: 0;
 }
 
-.mode-btn {
+.top-nav-btn {
     appearance: none;
     border: none;
     background: transparent;
     color: var(--text-secondary);
     font-family: 'Montserrat', sans-serif;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    padding: 6px 12px;
+    padding: 8px 10px;
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.25s ease;
+    white-space: nowrap;
 }
 
-.mode-btn:hover {
+.top-nav-btn:hover {
     color: var(--text-primary);
 }
 
-.mode-btn.is-active {
-    background: linear-gradient(135deg, var(--ua-blue), #1672d6);
+.top-nav-btn.is-active {
+    background: linear-gradient(135deg, var(--ua-blue), var(--ua-blue-bright));
     color: #ffffff;
-    box-shadow: 0 2px 10px rgba(0, 87, 183, 0.45);
+    box-shadow: 0 3px 12px rgba(0, 87, 183, 0.5);
 }
 
-/* Лицьова сторона */
-.front-body {
+/* Панелі вкладок */
+.tab-panel {
     position: relative;
     z-index: 2;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    animation: panelFade 0.28s ease;
+}
+
+.tab-panel[hidden] {
+    display: none;
+}
+
+@keyframes panelFade {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Вкладка 1: Лічильник */
+.date-strip {
+    display: flex;
+    justify-content: center;
+    padding-top: 10px;
+    flex-shrink: 0;
+}
+
+.current-date {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+}
+
+.front-body {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     text-align: center;
-    padding-top: 14px;
+    padding-top: 10px;
     gap: 12px;
 }
 
-/* Благородний медальйон для шеврона — чіткий контраст на темному тлі */
 .logo-stage {
     position: relative;
     display: flex;
@@ -314,8 +277,8 @@ body {
 .logo-stage::before {
     content: '';
     position: absolute;
-    width: 154px;
-    height: 154px;
+    width: 150px;
+    height: 150px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(0, 108, 230, 0.42) 0%, rgba(255, 215, 0, 0.14) 48%, transparent 72%);
     filter: blur(12px);
@@ -326,8 +289,8 @@ body {
 .logo-medallion {
     position: relative;
     z-index: 1;
-    width: 118px;
-    height: 118px;
+    width: 114px;
+    height: 114px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -351,21 +314,16 @@ body {
 }
 
 @keyframes float {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-6px);
-    }
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
 }
 
-/* Центральний блок лічильника */
 .counter-hero {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 
 #message {
@@ -378,7 +336,7 @@ body {
 
 .message-kicker {
     font-family: 'Montserrat', sans-serif;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.2em;
@@ -387,12 +345,11 @@ body {
 
 .days-wrapper {
     margin: 2px 0;
-    position: relative;
 }
 
 .days {
     font-family: 'Unbounded', sans-serif;
-    font-size: clamp(3.8rem, 14vw, 5.2rem);
+    font-size: clamp(3.7rem, 13vw, 5.1rem);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.02em;
@@ -400,17 +357,12 @@ body {
     text-shadow:
         0 4px 24px rgba(0, 87, 183, 0.7),
         0 0 42px rgba(255, 215, 0, 0.22);
-    transition: transform 0.3s ease;
     font-variant-numeric: tabular-nums;
-}
-
-.card-front:hover .days {
-    transform: scale(1.03);
 }
 
 .label {
     font-family: 'Unbounded', sans-serif;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.16em;
@@ -419,14 +371,13 @@ body {
 
 .message-sub {
     font-family: 'Unbounded', sans-serif;
-    font-size: 1.02rem;
+    font-size: 1rem;
     font-weight: 500;
     line-height: 1.35;
     color: var(--text-primary);
     max-width: 280px;
 }
 
-/* Сегментована стрічка тривалості: роки / місяці / дні */
 .elapsed-strip {
     width: 100%;
     display: grid;
@@ -447,7 +398,7 @@ body {
 
 .elapsed-value {
     font-family: 'Unbounded', sans-serif;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     font-weight: 700;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
@@ -467,10 +418,10 @@ body {
     background: rgba(255, 255, 255, 0.12);
 }
 
-/* Плашка свята на лицьовій стороні */
+/* Плашка свята */
 .holiday-spotlight {
     width: 100%;
-    padding: 14px 16px;
+    padding: 13px 16px;
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.13);
@@ -479,7 +430,7 @@ body {
     transition: all 0.25s ease;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
 }
 
@@ -519,7 +470,7 @@ body {
 
 .spotlight-title {
     font-family: 'Unbounded', sans-serif;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     line-height: 1.32;
     color: var(--text-primary);
@@ -540,14 +491,38 @@ body {
     white-space: nowrap;
 }
 
-/* Зворотна сторона: Фільтри та список */
+/* Вкладка 2: Свята */
+.panel-head {
+    padding-top: 14px;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.back-title-group {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.back-title {
+    margin: 0;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.back-subtitle {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
 .filter-bar {
-    position: relative;
-    z-index: 2;
     display: flex;
     gap: 6px;
-    margin-top: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     flex-wrap: wrap;
     flex-shrink: 0;
 }
@@ -577,10 +552,10 @@ body {
     color: var(--ua-gold);
 }
 
-.holidays-list {
-    position: relative;
-    z-index: 2;
+.holidays-list,
+.hb-scroll {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding-right: 6px;
     display: flex;
@@ -589,17 +564,20 @@ body {
     -webkit-overflow-scrolling: touch;
 }
 
-.holidays-list::-webkit-scrollbar {
+.holidays-list::-webkit-scrollbar,
+.hb-scroll::-webkit-scrollbar {
     width: 5px;
 }
 
-.holidays-list::-webkit-scrollbar-track {
+.holidays-list::-webkit-scrollbar-track,
+.hb-scroll::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.04);
     border-radius: 999px;
 }
 
-.holidays-list::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+.holidays-list::-webkit-scrollbar-thumb,
+.hb-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
     border-radius: 999px;
 }
 
@@ -661,7 +639,6 @@ body {
     color: var(--text-secondary);
 }
 
-/* Бейджі категорій */
 .category-badge {
     display: inline-flex;
     align-items: center;
@@ -691,95 +668,992 @@ body {
     border: 1px solid rgba(255, 168, 76, 0.35);
 }
 
-/* Мобільна адаптація: заповнюємо екран гармонійно без порожніх полів зверху та знизу */
+/* =========================================================
+   ВКЛАДКА 3: ДОВІДНИК (ЗБРОЯ · СТАТУТ ЗСУ · ТРЕНАЖЕР)
+   ========================================================= */
+.handbook-root {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 12px;
+    gap: 10px;
+}
+
+.hb-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.hb-nav-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text-secondary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hb-nav-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.hb-nav-btn.is-active {
+    background: rgba(255, 215, 0, 0.16);
+    border-color: rgba(255, 215, 0, 0.5);
+    color: var(--ua-gold);
+}
+
+.hb-subbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hb-subbar-scroll {
+    flex-wrap: wrap;
+}
+
+.hb-pill {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hb-pill:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.hb-pill.is-active {
+    background: linear-gradient(135deg, rgba(0, 87, 183, 0.65), rgba(30, 123, 230, 0.55));
+    border-color: rgba(140, 196, 255, 0.55);
+    color: #ffffff;
+}
+
+.weapon-header-block,
+.statute-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.weapon-title {
+    margin: 0;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.weapon-subtitle {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+/* ТТХ зброї */
+.weapon-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.spec-tile {
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.spec-label {
+    font-size: 0.64rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.spec-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Інтерактивна SVG-схема зброї */
+.blueprint-box {
+    border-radius: 18px;
+    background: rgba(5, 16, 34, 0.72);
+    border: 1px solid rgba(140, 196, 255, 0.22);
+    padding: 10px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.blueprint-hint {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.blueprint-stage {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.weapon-blueprint {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+}
+
+.svg-caption {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    fill: rgba(180, 208, 240, 0.65);
+}
+
+.svg-mini-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    fill: #061121;
+}
+
+.svg-part {
+    cursor: pointer;
+    outline: none;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.svg-part .part-fill {
+    fill: url(#metalGrad);
+    stroke: rgba(162, 206, 255, 0.62);
+    stroke-width: 2;
+    transition: all 0.2s ease;
+}
+
+.svg-part .part-fill-sub {
+    fill: rgba(34, 72, 128, 0.55);
+    stroke: rgba(162, 206, 255, 0.52);
+    stroke-width: 1.8;
+    transition: all 0.2s ease;
+}
+
+.svg-part .part-accent {
+    fill: rgba(108, 172, 245, 0.42);
+    stroke: rgba(190, 224, 255, 0.85);
+    stroke-width: 1.8;
+    transition: all 0.2s ease;
+}
+
+.svg-part .part-accent-stroke {
+    stroke: rgba(190, 224, 255, 0.8);
+    stroke-width: 2.2;
+}
+
+.svg-part .part-grip-stroke {
+    stroke: rgba(236, 178, 118, 0.72);
+    stroke-width: 2;
+}
+
+.svg-part .part-cutout {
+    fill: rgba(5, 14, 30, 0.82);
+    stroke: rgba(140, 196, 255, 0.3);
+    stroke-width: 1.2;
+}
+
+.svg-part .part-detail-line {
+    stroke: rgba(180, 214, 255, 0.45);
+    stroke-width: 1.4;
+}
+
+.svg-part .part-detail-ring {
+    fill: rgba(255, 255, 255, 0.08);
+    stroke: rgba(255, 215, 0, 0.45);
+    stroke-width: 1.5;
+}
+
+.svg-part .part-spring {
+    stroke: #9ccdff;
+    transition: stroke 0.2s ease;
+}
+
+.svg-part .part-mag-ghost {
+    fill: rgba(0, 87, 183, 0.16);
+    stroke: rgba(162, 206, 255, 0.5);
+    stroke-width: 1.6;
+}
+
+.svg-part:hover .part-fill,
+.svg-part:hover .part-fill-sub,
+.svg-part:hover .part-accent,
+.svg-part:hover .part-grip-stroke {
+    stroke: #ffffff;
+}
+
+.svg-part.is-active {
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.65));
+}
+
+.svg-part.is-active .part-fill,
+.svg-part.is-active .part-fill-sub,
+.svg-part.is-active .part-accent,
+.svg-part.is-active .part-mag-ghost {
+    fill: rgba(255, 215, 0, 0.32);
+    stroke: var(--ua-gold);
+    stroke-width: 2.6;
+}
+
+.svg-part.is-active .part-grip-stroke {
+    stroke: var(--ua-gold);
+    stroke-width: 2.8;
+}
+
+.svg-part.is-active .part-spring,
+.svg-part.is-active .part-accent-stroke {
+    stroke: var(--ua-gold);
+    stroke-width: 3.6;
+}
+
+.svg-pin {
+    cursor: pointer;
+}
+
+.svg-pin .pin-circle {
+    fill: #0c2650;
+    stroke: rgba(162, 206, 255, 0.85);
+    stroke-width: 2;
+    transition: all 0.2s ease;
+}
+
+.svg-pin .pin-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    fill: #ffffff;
+    pointer-events: none;
+}
+
+.svg-pin:hover .pin-circle {
+    fill: var(--ua-blue-bright);
+    stroke: #ffffff;
+}
+
+.svg-pin.is-active .pin-circle {
+    fill: var(--ua-gold);
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85));
+}
+
+.svg-pin.is-active .pin-num {
+    fill: #061121;
+}
+
+/* Інспектор обраного вузла */
+.part-inspector {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(0, 87, 183, 0.16));
+    border: 1px solid rgba(255, 215, 0, 0.36);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inspector-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.inspector-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ua-gold);
+    color: #061121;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.inspector-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.inspector-kicker {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ua-gold);
+}
+
+.inspector-name {
+    margin: 0;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.inspector-purpose {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+}
+
+.inspector-details-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+.inspector-details {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    color: var(--text-secondary);
+}
+
+.inspector-tip {
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(6, 17, 33, 0.55);
+    border-left: 3px solid var(--ua-gold);
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+.tip-label {
+    color: var(--ua-gold);
+    font-weight: 700;
+}
+
+/* Список усіх вузлів */
+.parts-list-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.parts-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.part-row {
+    width: 100%;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-family: 'Montserrat', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.part-row:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.part-row.is-selected {
+    background: rgba(255, 215, 0, 0.14);
+    border-color: rgba(255, 215, 0, 0.48);
+}
+
+.part-row-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(0, 87, 183, 0.45);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.part-row.is-selected .part-row-num {
+    background: var(--ua-gold);
+    color: #061121;
+}
+
+.part-row-name {
+    flex: 1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.part-row-count {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Розділ Статут ЗСУ */
+.statute-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.view-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.view-toggle-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.view-toggle-btn.is-active {
+    background: rgba(255, 215, 0, 0.2);
+    color: var(--ua-gold);
+}
+
+.statute-search {
+    flex: 1;
+    min-width: 150px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(6, 17, 33, 0.55);
+    color: var(--text-primary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.76rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.statute-search::placeholder {
+    color: var(--text-muted);
+}
+
+.statute-search:focus {
+    border-color: rgba(255, 215, 0, 0.55);
+}
+
+.statute-passport {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(0, 87, 183, 0.14);
+    border: 1px solid rgba(110, 178, 255, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.passport-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.passport-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8cc4ff;
+}
+
+.passport-value {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+.flow-steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.flow-card {
+    padding: 11px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.flow-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ua-gold);
+    color: #061121;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.flow-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.flow-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.flow-text {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.statute-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.study-card,
+.article-card {
+    padding: 14px 15px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.study-card.tone-gold {
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.11), rgba(255, 255, 255, 0.03));
+    border-color: rgba(255, 215, 0, 0.34);
+}
+
+.study-card.tone-amber {
+    background: linear-gradient(145deg, rgba(255, 168, 76, 0.11), rgba(255, 255, 255, 0.03));
+    border-color: rgba(255, 168, 76, 0.34);
+}
+
+.study-badge {
+    display: inline-flex;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 215, 0, 0.16);
+    color: var(--ua-gold);
+    border: 1px solid rgba(255, 215, 0, 0.32);
+}
+
+.study-title {
+    margin: 0;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+
+.study-list,
+.article-points {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.79rem;
+    line-height: 1.48;
+    color: var(--text-secondary);
+}
+
+.study-list li::marker,
+.article-points li::marker {
+    color: var(--ua-gold);
+}
+
+.article-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.article-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ua-gold);
+}
+
+.article-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #96c8ff;
+}
+
+.official-source-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(0, 87, 183, 0.22);
+    border: 1px solid rgba(110, 178, 255, 0.35);
+    color: #cfe6ff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin-top: 2px;
+}
+
+.official-source-link:hover {
+    background: rgba(0, 87, 183, 0.38);
+    color: #ffffff;
+}
+
+.empty-state {
+    padding: 22px 16px;
+    text-align: center;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Тренажер (Флеш-картки) */
+.trainer-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.trainer-progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ua-blue-bright), var(--ua-gold));
+    transition: width 0.35s ease;
+}
+
+.flashcard-scene {
+    perspective: 1100px;
+    width: 100%;
+    min-height: 230px;
+}
+
+.flashcard-inner {
+    position: relative;
+    width: 100%;
+    min-height: 230px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+}
+
+.flashcard-inner.is-flipped {
+    transform: rotateY(180deg);
+}
+
+.flashcard-face {
+    position: absolute;
+    inset: 0;
+    padding: 18px 18px 16px;
+    border-radius: 22px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.flashcard-front {
+    background: linear-gradient(150deg, rgba(20, 52, 102, 0.82), rgba(10, 24, 52, 0.92));
+    border: 1px solid rgba(140, 196, 255, 0.28);
+}
+
+.flashcard-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(150deg, rgba(255, 215, 0, 0.14), rgba(10, 32, 68, 0.94));
+    border: 1px solid rgba(255, 215, 0, 0.45);
+}
+
+.fc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.fc-known-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #79e6a8;
+}
+
+.fc-question {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.42;
+    color: var(--text-primary);
+}
+
+.fc-answer {
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-primary);
+    overflow-y: auto;
+}
+
+.fc-hint {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.trainer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.trainer-btn {
+    appearance: none;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-repeat {
+    background: rgba(255, 168, 76, 0.14);
+    border: 1px solid rgba(255, 168, 76, 0.4);
+    color: #ffc580;
+}
+
+.btn-repeat:hover {
+    background: rgba(255, 168, 76, 0.24);
+}
+
+.btn-known {
+    background: linear-gradient(135deg, rgba(46, 178, 110, 0.35), rgba(32, 138, 86, 0.5));
+    border: 1px solid rgba(121, 230, 168, 0.5);
+    color: #e4fff0;
+}
+
+.btn-known:hover {
+    background: linear-gradient(135deg, rgba(46, 178, 110, 0.5), rgba(32, 138, 86, 0.65));
+}
+
+.trainer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.trainer-mini-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text-secondary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.trainer-mini-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+/* Мобільна адаптація (iPhone 13 Pro Max та інші смартфони) */
 @media (max-width: 600px) {
     .container {
         padding:
-            calc(env(safe-area-inset-top, 0px) + 12px)
-            max(14px, env(safe-area-inset-right))
-            calc(env(safe-area-inset-bottom, 0px) + 14px)
-            max(14px, env(safe-area-inset-left));
+            calc(env(safe-area-inset-top, 0px) + 10px)
+            max(12px, env(safe-area-inset-right))
+            calc(env(safe-area-inset-bottom, 0px) + 12px)
+            max(12px, env(safe-area-inset-left));
     }
 
-    .card-scene {
+    .card-scene,
+    .card-scene.is-expanded {
         width: 100%;
         max-width: 100%;
         height: 100%;
-        max-height: 840px;
+        max-height: none;
     }
 
-    .card-face {
-        padding: 20px 20px 22px;
-        border-radius: 28px;
+    .card-shell {
+        padding: 16px 16px 18px;
+        border-radius: 26px;
     }
 
     .front-body {
         justify-content: space-evenly;
-        padding-top: 8px;
+        padding-top: 6px;
         gap: 10px;
     }
 
     .logo-medallion {
-        width: 126px;
-        height: 126px;
+        width: 122px;
+        height: 122px;
     }
 
     .logo-stage::before {
-        width: 168px;
-        height: 168px;
+        width: 162px;
+        height: 162px;
     }
 
     .days {
-        font-size: clamp(3.9rem, 16.5vw, 5.1rem);
+        font-size: clamp(3.8rem, 16vw, 5rem);
     }
 
-    .message-sub {
-        font-size: 1rem;
+    .weapon-specs-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .elapsed-strip {
-        padding: 12px 14px;
+    .flow-steps {
+        grid-template-columns: 1fr;
     }
 
-    .elapsed-value {
-        font-size: 1.18rem;
+    .flashcard-scene,
+    .flashcard-inner {
+        min-height: 250px;
+    }
+
+    .trainer-footer {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* Компактні екрани (наприклад, iPhone SE або невисокі вікна) */
 @media (max-height: 700px) {
-    .card-face {
-        padding: 16px 18px 18px;
-    }
-
-    .front-body {
-        padding-top: 4px;
-        gap: 8px;
+    .card-shell {
+        padding: 14px 16px 16px;
     }
 
     .logo-medallion {
-        width: 88px;
-        height: 88px;
+        width: 86px;
+        height: 86px;
     }
 
     .logo-stage::before {
-        width: 116px;
-        height: 116px;
-    }
-
-    .counter-hero {
-        gap: 10px;
+        width: 112px;
+        height: 112px;
     }
 
     .days {
-        font-size: 3.3rem;
-    }
-
-    .elapsed-strip {
-        padding: 8px 10px;
-    }
-
-    .holiday-spotlight {
-        padding: 11px 14px;
+        font-size: 3.2rem;
     }
 }

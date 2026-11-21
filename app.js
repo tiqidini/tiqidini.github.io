@@ -19,7 +19,6 @@ function getHeroicDaysCount(referenceDate) {
     const startMidnight = new Date(2022, 1, 24); // 24 лютого 2022
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diffDays = Math.round((todayMidnight - startMidnight) / (1000 * 60 * 60 * 24));
-    // 24.02.2022 — це 1-ша доба; +1 забезпечує точний відлік у локальному часовому поясі
     return Math.max(1, diffDays + 1);
 }
 
@@ -230,7 +229,7 @@ class TiltEffect {
     constructor(sceneElement) {
         this.scene = sceneElement;
         this.container = sceneElement.closest('.container');
-        this.isFlipped = false;
+        this.mode = 'counter';
         this.handleMouseMove = this.handleMouseMove.bind(this);
         this.handleMouseLeave = this.handleMouseLeave.bind(this);
         this.handleDeviceOrientation = this.handleDeviceOrientation.bind(this);
@@ -242,9 +241,9 @@ class TiltEffect {
         window.addEventListener('deviceorientation', this.handleDeviceOrientation);
     }
 
-    setFlipped(flipped) {
-        this.isFlipped = flipped;
-        if (flipped) {
+    setMode(mode) {
+        this.mode = mode;
+        if (mode !== 'counter') {
             this.scene.style.transform = 'rotateX(0deg) rotateY(0deg)';
         }
     }
@@ -254,14 +253,17 @@ class TiltEffect {
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        // Оновлюємо позицію відблиску скла
         const pctX = Math.max(0, Math.min(100, (x / rect.width) * 100));
         const pctY = Math.max(0, Math.min(100, (y / rect.height) * 100));
         this.scene.style.setProperty('--mouse-x', `${pctX}%`);
         this.scene.style.setProperty('--mouse-y', `${pctY}%`);
 
-        // На зворотному боці нахил м'якший, щоб було зручно читати та гортати список
-        const maxAngle = this.isFlipped ? 3 : 8;
+        if (this.mode === 'handbook') {
+            this.scene.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            return;
+        }
+
+        const maxAngle = this.mode === 'holidays' ? 2.5 : 7;
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
         const rotateX = ((y - centerY) / centerY) * -maxAngle;
@@ -275,9 +277,9 @@ class TiltEffect {
     }
 
     handleDeviceOrientation(e) {
-        if (e.beta == null || e.gamma == null || this.isFlipped) return;
-        const rotateX = Math.min(Math.max(e.beta - 45, -10), 10);
-        const rotateY = Math.min(Math.max(e.gamma, -10), 10);
+        if (e.beta == null || e.gamma == null || this.mode !== 'counter') return;
+        const rotateX = Math.min(Math.max(e.beta - 45, -9), 9);
+        const rotateY = Math.min(Math.max(e.gamma, -9), 9);
         this.scene.style.transform = `rotateX(${-rotateX}deg) rotateY(${rotateY}deg)`;
     }
 }
@@ -380,34 +382,51 @@ document.addEventListener('DOMContentLoaded', () => {
     renderHolidaySpotlight(holidayData);
     renderHolidaysList(holidayData, currentCategory);
 
+    if (typeof window.initHandbook === 'function') {
+        window.initHandbook();
+    }
+
     const cardScene = document.getElementById('card-scene');
-    const cardInner = document.getElementById('card-inner');
-    const cardFront = document.querySelector('.card-front');
-    const cardBack = document.querySelector('.card-back');
     const tilt = cardScene ? new TiltEffect(cardScene) : null;
     const particles = new ParticleSystem('particles', isFestiveToday);
 
-    const setFlippedState = (flipped) => {
-        if (!cardInner) return;
-        cardInner.classList.toggle('is-flipped', flipped);
-        if (cardFront) cardFront.setAttribute('aria-hidden', String(flipped));
-        if (cardBack) cardBack.setAttribute('aria-hidden', String(!flipped));
-        if (tilt) tilt.setFlipped(flipped);
+    const tabButtons = document.querySelectorAll('.top-nav-btn[data-tab]');
+    const tabPanels = document.querySelectorAll('.tab-panel[data-panel]');
+
+    const setActiveTab = (tabName) => {
+        tabButtons.forEach(btn => {
+            const active = btn.dataset.tab === tabName;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-selected', String(active));
+        });
+
+        tabPanels.forEach(panel => {
+            const active = panel.dataset.panel === tabName;
+            panel.classList.toggle('is-active', active);
+            panel.hidden = !active;
+        });
+
+        if (cardScene) {
+            cardScene.classList.toggle('is-expanded', tabName === 'handbook');
+        }
+        if (tilt) {
+            tilt.setMode(tabName);
+        }
     };
 
-    document.querySelectorAll('[data-flip]').forEach(btn => {
+    tabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            setFlippedState(btn.dataset.flip === 'back');
+            setActiveTab(btn.dataset.tab);
         });
     });
 
     const spotlight = document.getElementById('holiday-spotlight');
     if (spotlight) {
-        spotlight.addEventListener('click', () => setFlippedState(true));
+        spotlight.addEventListener('click', () => setActiveTab('holidays'));
         spotlight.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setFlippedState(true);
+                setActiveTab('holidays');
             }
         });
     }
