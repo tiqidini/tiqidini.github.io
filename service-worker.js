@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v8';
+const CACHE_NAME = 'heroic-counter-v9';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
@@ -10,7 +10,9 @@ const urlsToCache = [
     './handbook.js',
     './app.js',
     './manifest.json',
-    './1.png'
+    './emblem.webp',
+    './icon-192.png',
+    './icon-512.png'
 ];
 
 self.addEventListener('install', function (event) {
@@ -98,22 +100,4 @@ self.addEventListener('fetch', function (event) {
                 return caches.match(event.request);
             })
     );
-});
-
-self.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'UPDATE_ICON') {
-        if (self.registration && typeof self.registration.getManifest === 'function') {
-            self.registration.getManifest().then(manifest => {
-                if (!manifest) return;
-                manifest.icons = [{
-                    src: event.data.iconUrl,
-                    sizes: '192x192 512x512',
-                    type: 'image/png'
-                }];
-                if (typeof self.registration.updateManifest === 'function') {
-                    self.registration.updateManifest(manifest);
-                }
-            }).catch(() => {});
-        }
-    }
 });

@@ -307,11 +307,11 @@ body {
 .logo-stage::before {
     content: '';
     position: absolute;
-    width: 150px;
-    height: 150px;
+    width: 162px;
+    height: 162px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 108, 230, 0.42) 0%, rgba(255, 215, 0, 0.14) 48%, transparent 72%);
-    filter: blur(12px);
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.24) 0%, rgba(0, 108, 230, 0.34) 48%, transparent 72%);
+    filter: blur(14px);
     z-index: 0;
     pointer-events: none;
 }
@@ -319,28 +319,26 @@ body {
 .logo-medallion {
     position: relative;
     z-index: 1;
-    width: 114px;
-    height: 114px;
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 32% 24%, #f4f8ff 0%, #dce7f7 58%, #b8cbe5 100%);
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: #071936;
+    overflow: hidden;
     box-shadow:
-        0 0 0 5px rgba(255, 255, 255, 0.08),
-        0 14px 32px rgba(0, 0, 0, 0.45),
-        inset 0 2px 6px rgba(255, 255, 255, 0.95),
-        inset 0 -4px 10px rgba(22, 46, 86, 0.2);
+        0 0 0 4px rgba(255, 215, 0, 0.1),
+        0 14px 34px rgba(0, 0, 0, 0.54),
+        0 0 24px rgba(0, 87, 183, 0.36);
     animation: float 6s ease-in-out infinite;
 }
 
 .logo {
-    width: 68%;
-    height: 68%;
-    object-fit: contain;
-    transform: translateY(3px);
-    filter: drop-shadow(0 3px 6px rgba(14, 28, 60, 0.24));
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 @keyframes float {
@@ -2043,13 +2041,13 @@ body {
     }
 
     .logo-medallion {
-        width: 122px;
-        height: 122px;
+        width: 130px;
+        height: 130px;
     }
 
     .logo-stage::before {
-        width: 162px;
-        height: 162px;
+        width: 174px;
+        height: 174px;
     }
 
     .days {

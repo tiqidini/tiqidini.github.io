@@ -228,55 +228,6 @@ function renderHolidaysList(holidayData, categoryFilter = 'all', searchQuery = '
     }).join('');
 }
 
-function createIcon() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 192;
-    canvas.height = 192;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#eef3fa';
-    ctx.fillRect(0, 0, 192, 192);
-
-    const img = new Image();
-    img.onload = function () {
-        const maxSide = 192 * 0.78;
-        const aspect = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
-        const drawHeight = maxSide;
-        const drawWidth = maxSide * aspect;
-        const horizontalPosition = (192 - drawWidth) / 2;
-        const verticalPosition = (192 - drawHeight) / 2 + 4;
-        ctx.drawImage(img, horizontalPosition, verticalPosition, drawWidth, drawHeight);
-
-        const newIconUrl = canvas.toDataURL('image/png');
-        updateIconLinks(newIconUrl);
-    };
-    img.src = '1.png';
-}
-
-function updateIconLinks(newIconUrl) {
-    const link = document.querySelector("link[rel*='icon']") || document.createElement('link');
-    link.type = 'image/png';
-    link.rel = 'icon';
-    link.href = newIconUrl;
-    document.head.appendChild(link);
-
-    const appleLink = document.querySelector("link[rel='apple-touch-icon']") || document.createElement('link');
-    appleLink.rel = 'apple-touch-icon';
-    appleLink.href = newIconUrl;
-    document.head.appendChild(appleLink);
-
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.ready.then(registration => {
-            if (registration.active) {
-                registration.active.postMessage({
-                    type: 'UPDATE_ICON',
-                    iconUrl: newIconUrl
-                });
-            }
-        }).catch(() => {});
-    }
-}
-
 class TiltEffect {
     constructor(sceneElement) {
         this.scene = sceneElement;
@@ -682,6 +633,4 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log('ServiceWorker registration failed: ', err);
             });
     }
-
-    window.addEventListener('load', createIcon);
 });
