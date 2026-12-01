@@ -147,6 +147,11 @@ body {
     height: min(860px, 94dvh);
 }
 
+.card-scene.is-holidays-expanded {
+    max-width: 620px;
+    height: min(820px, 92dvh);
+}
+
 @keyframes sceneEnter {
     to {
         opacity: 1;
@@ -509,7 +514,7 @@ body {
 /* Вкладка 2: Свята */
 .panel-head {
     padding-top: 14px;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     flex-shrink: 0;
 }
 
@@ -533,12 +538,20 @@ body {
     font-size: 0.82rem;
     font-weight: 500;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.holidays-hint {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
 }
 
 .filter-bar {
     display: flex;
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 9px;
     flex-wrap: wrap;
     flex-shrink: 0;
 }
@@ -549,9 +562,9 @@ body {
     background: rgba(255, 255, 255, 0.05);
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    padding: 7px 13px;
+    padding: 6px 12px;
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -566,6 +579,33 @@ body {
     background: rgba(255, 215, 0, 0.18);
     border-color: rgba(255, 215, 0, 0.55);
     color: var(--ua-gold);
+}
+
+.holiday-search-wrap {
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.holiday-search {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(6, 17, 33, 0.55);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.holiday-search::placeholder {
+    color: var(--text-muted);
+}
+
+.holiday-search:focus {
+    border-color: rgba(255, 215, 0, 0.55);
+    background: rgba(6, 17, 33, 0.72);
 }
 
 .holidays-list,
@@ -605,12 +645,24 @@ body {
     display: flex;
     flex-direction: column;
     gap: 7px;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+    outline: none;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .holiday-item:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.holiday-item:focus-visible {
+    border-color: rgba(255, 215, 0, 0.65);
+    box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.22);
+}
+
+.holiday-item.is-expanded {
+    background: rgba(16, 42, 82, 0.56);
+    border-color: rgba(140, 196, 255, 0.34);
 }
 
 .holiday-item.is-today {
@@ -625,6 +677,13 @@ body {
     gap: 8px;
 }
 
+.holiday-item-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 .holiday-date {
     font-size: 0.82rem;
     font-weight: 600;
@@ -636,6 +695,9 @@ body {
     font-size: 0.76rem;
     font-weight: 600;
     color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-top: 2px;
 }
 
 .holiday-item.is-today .holiday-until {
@@ -644,17 +706,93 @@ body {
 
 .holiday-name {
     font-family: var(--font-heading);
-    font-size: calc(0.98rem * var(--read-scale, 1));
+    font-size: calc(0.99rem * var(--read-scale, 1));
     font-weight: 700;
     letter-spacing: -0.012em;
     line-height: 1.36;
     color: var(--text-primary);
+    text-wrap: balance;
 }
 
 .holiday-desc {
     font-size: calc(0.87rem * var(--read-scale, 1));
-    line-height: 1.56;
+    line-height: 1.54;
     color: var(--text-reading);
+    text-wrap: pretty;
+}
+
+.holiday-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #9ed0ff;
+}
+
+.holiday-item.is-today .holiday-toggle-row {
+    color: var(--ua-gold);
+}
+
+.holiday-toggle-icon {
+    display: inline-block;
+    font-size: 0.82rem;
+    transition: transform 0.22s ease;
+}
+
+.holiday-item.is-expanded .holiday-toggle-icon {
+    transform: rotate(180deg);
+}
+
+.holiday-origin-panel {
+    margin-top: 4px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: rgba(5, 16, 34, 0.62);
+    border: 1px solid rgba(140, 196, 255, 0.2);
+    border-left: 3px solid var(--ua-gold);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: panelFade 0.22s ease;
+}
+
+.holiday-origin-panel[hidden] {
+    display: none;
+}
+
+.origin-since,
+.origin-story {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.origin-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ua-gold);
+}
+
+.origin-since-val {
+    font-family: var(--font-heading);
+    font-size: calc(0.88rem * var(--read-scale, 1));
+    font-weight: 700;
+    line-height: 1.42;
+    color: var(--text-primary);
+}
+
+.origin-text {
+    margin: 0;
+    font-size: calc(0.9rem * var(--read-scale, 1));
+    line-height: 1.62;
+    color: var(--text-reading);
+    max-width: 66ch;
     text-wrap: pretty;
 }
 
@@ -667,6 +805,8 @@ body {
     letter-spacing: 0.05em;
     padding: 3px 9px;
     border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .category-badge.cat-state {
@@ -679,6 +819,12 @@ body {
     background: rgba(255, 215, 0, 0.16);
     color: #ffe259;
     border: 1px solid rgba(255, 215, 0, 0.35);
+}
+
+.category-badge.cat-professional {
+    background: rgba(46, 196, 150, 0.16);
+    color: #79efc9;
+    border: 1px solid rgba(46, 196, 150, 0.38);
 }
 
 .category-badge.cat-church {
@@ -1760,7 +1906,8 @@ body {
     }
 
     .card-scene,
-    .card-scene.is-expanded {
+    .card-scene.is-expanded,
+    .card-scene.is-holidays-expanded {
         width: 100%;
         max-width: 100%;
         height: 100%;
@@ -1806,7 +1953,8 @@ body {
     }
 
     /* 16px запобігає автоматичному масштабуванню в iOS Safari при фокусі */
-    .statute-search {
+    .statute-search,
+    .holiday-search {
         font-size: 16px;
     }
 

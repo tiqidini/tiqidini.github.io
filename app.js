@@ -101,6 +101,14 @@ function updateDays(animate = false) {
     if (elapsedDaysLabelEl) elapsedDaysLabelEl.textContent = pluralizeUk(breakdown.days, 'день', 'дні', 'днів');
 }
 
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
 function renderHolidaySpotlight(holidayData) {
     const spotlight = document.getElementById('holiday-spotlight');
     if (!spotlight || !holidayData) return;
@@ -114,12 +122,12 @@ function renderHolidaySpotlight(holidayData) {
         spotlight.innerHTML = `
             <div class="spotlight-top">
                 <span class="spotlight-kicker">✨ Сьогодні свято</span>
-                <span class="category-badge cat-${primary.category}">${primary.categoryLabel}</span>
+                <span class="category-badge cat-${escapeHtml(primary.category)}">${escapeHtml(primary.categoryLabel)}</span>
             </div>
-            <div class="spotlight-title">${primary.title}${extraText}</div>
+            <div class="spotlight-title">${escapeHtml(primary.title)}${escapeHtml(extraText)}</div>
             <div class="spotlight-meta">
-                <span>${primary.description}</span>
-                <span class="spotlight-action">Календар →</span>
+                <span>${escapeHtml(primary.description)}</span>
+                <span class="spotlight-action">Історія →</span>
             </div>
         `;
     } else if (upcoming.length > 0) {
@@ -129,47 +137,77 @@ function renderHolidaySpotlight(holidayData) {
         spotlight.innerHTML = `
             <div class="spotlight-top">
                 <span class="spotlight-kicker">Найближче свято</span>
-                <span class="spotlight-countdown">${formatDaysUntil(next.daysUntil)}</span>
+                <span class="spotlight-countdown">${escapeHtml(formatDaysUntil(next.daysUntil))}</span>
             </div>
-            <div class="spotlight-title">${next.title}${extraText}</div>
+            <div class="spotlight-title">${escapeHtml(next.title)}${escapeHtml(extraText)}</div>
             <div class="spotlight-meta">
-                <span>${formatUkrainianDate(next.date, false)} · ${next.categoryLabel}</span>
+                <span>${escapeHtml(formatUkrainianDate(next.date, false))} · ${escapeHtml(next.categoryLabel)}</span>
                 <span class="spotlight-action">Усі свята →</span>
             </div>
         `;
     }
 }
 
-function renderHolidaysList(holidayData, categoryFilter = 'all') {
+function renderHolidaysList(holidayData, categoryFilter = 'all', searchQuery = '', expandedIds = new Set()) {
     const listEl = document.getElementById('holidays-list');
     const countEl = document.getElementById('holidays-count');
     if (!listEl || !holidayData) return;
 
-    const filtered = categoryFilter === 'all'
-        ? holidayData.allUpcoming
-        : holidayData.allUpcoming.filter(item => item.category === categoryFilter);
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = holidayData.allUpcoming.filter(item => {
+        if (categoryFilter !== 'all' && item.category !== categoryFilter) {
+            return false;
+        }
+        if (!q) return true;
+        const formattedDate = formatUkrainianDate(item.date, false).toLowerCase();
+        const haystack = [
+            item.title,
+            formattedDate,
+            item.categoryLabel,
+            item.description,
+            item.since || '',
+            item.origin || ''
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+    });
 
     if (countEl) {
         countEl.textContent = `Подій у календарі: ${filtered.length}`;
     }
 
     if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="holiday-item"><div class="holiday-desc">Немає подій у цій категорії.</div></div>';
+        listEl.innerHTML = '<div class="empty-state">За вашим запитом свят не знайдено.</div>';
         return;
     }
 
     listEl.innerHTML = filtered.map(item => {
         const isToday = item.daysUntil === 0;
+        const isExpanded = expandedIds.has(item.id);
         return `
-            <article class="holiday-item ${isToday ? 'is-today' : ''}">
+            <article class="holiday-item ${isToday ? 'is-today' : ''} ${isExpanded ? 'is-expanded' : ''}"
+                data-holiday-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}">
                 <div class="holiday-item-top">
-                    <span class="holiday-date">${formatUkrainianDate(item.date, false)}</span>
-                    <span class="category-badge cat-${item.category}">${item.categoryLabel}</span>
+                    <span class="holiday-date">${escapeHtml(formatUkrainianDate(item.date, false))}</span>
+                    <span class="category-badge cat-${escapeHtml(item.category)}">${escapeHtml(item.categoryLabel)}</span>
                 </div>
-                <div class="holiday-name">${item.title}</div>
-                <div class="holiday-item-top">
-                    <span class="holiday-desc">${item.description}</span>
-                    <span class="holiday-until">${formatDaysUntil(item.daysUntil)}</span>
+                <div class="holiday-name">${escapeHtml(item.title)}</div>
+                <div class="holiday-item-meta">
+                    <span class="holiday-desc">${escapeHtml(item.description)}</span>
+                    <span class="holiday-until">${escapeHtml(formatDaysUntil(item.daysUntil))}</span>
+                </div>
+                <div class="holiday-toggle-row">
+                    <span class="holiday-toggle-label">${isExpanded ? 'Згорнути історію' : 'Походження та з якого року'}</span>
+                    <span class="holiday-toggle-icon" aria-hidden="true">▾</span>
+                </div>
+                <div class="holiday-origin-panel" ${isExpanded ? '' : 'hidden'}>
+                    <div class="origin-since">
+                        <span class="origin-label">Відзначають із</span>
+                        <span class="origin-since-val">${escapeHtml(item.since || 'Давня традиція')}</span>
+                    </div>
+                    <div class="origin-story">
+                        <span class="origin-label">Походження свята</span>
+                        <p class="origin-text">${escapeHtml(item.origin || item.description)}</p>
+                    </div>
                 </div>
             </article>
         `;
@@ -376,11 +414,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const holidayApi = window.UKRAINIAN_HOLIDAYS;
     let currentCategory = 'all';
+    let currentSearch = '';
+    const expandedHolidayIds = new Set();
     let holidayData = holidayApi ? holidayApi.getTodayAndUpcomingHolidays(new Date()) : null;
+    let lastDateKey = holidayApi ? holidayApi.toDateKey(new Date()) : '';
 
     const isFestiveToday = Boolean(holidayData && holidayData.today.length > 0);
     renderHolidaySpotlight(holidayData);
-    renderHolidaysList(holidayData, currentCategory);
+    renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
 
     if (typeof window.initHandbook === 'function') {
         window.initHandbook();
@@ -408,6 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cardScene) {
             cardScene.classList.toggle('is-expanded', tabName === 'handbook');
+            cardScene.classList.toggle('is-holidays-expanded', tabName === 'holidays');
         }
         if (tilt) {
             tilt.setMode(tabName);
@@ -420,18 +462,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const filtersContainer = document.getElementById('holiday-filters');
+    const holidaySearchInput = document.getElementById('holiday-search');
+    const holidaysListEl = document.getElementById('holidays-list');
+
+    const openHolidaysFromSpotlight = () => {
+        currentCategory = 'all';
+        currentSearch = '';
+        if (holidaySearchInput) holidaySearchInput.value = '';
+        if (filtersContainer) {
+            filtersContainer.querySelectorAll('.filter-chip').forEach(c => {
+                c.classList.toggle('is-active', c.dataset.category === 'all');
+            });
+        }
+        if (holidayData) {
+            const focusItems = holidayData.today.length > 0 ? holidayData.today : holidayData.upcoming;
+            if (focusItems.length > 0) {
+                expandedHolidayIds.add(focusItems[0].id);
+            }
+            renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
+        }
+        setActiveTab('holidays');
+        if (holidaysListEl) {
+            holidaysListEl.scrollTop = 0;
+        }
+    };
+
     const spotlight = document.getElementById('holiday-spotlight');
     if (spotlight) {
-        spotlight.addEventListener('click', () => setActiveTab('holidays'));
+        spotlight.addEventListener('click', openHolidaysFromSpotlight);
         spotlight.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setActiveTab('holidays');
+                openHolidaysFromSpotlight();
             }
         });
     }
 
-    const filtersContainer = document.getElementById('holiday-filters');
     if (filtersContainer) {
         filtersContainer.addEventListener('click', (e) => {
             const chip = e.target.closest('.filter-chip');
@@ -440,18 +507,67 @@ document.addEventListener('DOMContentLoaded', () => {
             filtersContainer.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('is-active'));
             chip.classList.add('is-active');
             currentCategory = chip.dataset.category || 'all';
-            renderHolidaysList(holidayData, currentCategory);
+            renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
+            if (holidaysListEl) holidaysListEl.scrollTop = 0;
         });
     }
 
-    // Періодичне оновлення (на випадок зміни доби)
+    if (holidaySearchInput) {
+        holidaySearchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value || '';
+            renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
+        });
+    }
+
+    const toggleHolidayCard = (card) => {
+        if (!card) return;
+        const id = card.dataset.holidayId;
+        if (!id) return;
+
+        const willExpand = !expandedHolidayIds.has(id);
+        if (willExpand) {
+            expandedHolidayIds.add(id);
+        } else {
+            expandedHolidayIds.delete(id);
+        }
+
+        card.classList.toggle('is-expanded', willExpand);
+        card.setAttribute('aria-expanded', String(willExpand));
+        const panel = card.querySelector('.holiday-origin-panel');
+        if (panel) panel.hidden = !willExpand;
+        const label = card.querySelector('.holiday-toggle-label');
+        if (label) label.textContent = willExpand ? 'Згорнути історію' : 'Походження та з якого року';
+    };
+
+    if (holidaysListEl) {
+        holidaysListEl.addEventListener('click', (e) => {
+            const card = e.target.closest('.holiday-item[data-holiday-id]');
+            if (card) toggleHolidayCard(card);
+        });
+        holidaysListEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const card = e.target.closest('.holiday-item[data-holiday-id]');
+                if (card) {
+                    e.preventDefault();
+                    toggleHolidayCard(card);
+                }
+            }
+        });
+    }
+
+    // Періодичне оновлення (лише при зміні календарної доби, щоб не скидати прокрутку)
     setInterval(() => {
-        updateDays(false);
-        if (holidayApi) {
-            holidayData = holidayApi.getTodayAndUpcomingHolidays(new Date());
-            renderHolidaySpotlight(holidayData);
-            renderHolidaysList(holidayData, currentCategory);
-            particles.setFestiveMode(holidayData.today.length > 0);
+        const now = new Date();
+        const nextKey = holidayApi ? holidayApi.toDateKey(now) : '';
+        if (nextKey && nextKey !== lastDateKey) {
+            lastDateKey = nextKey;
+            updateDays(false);
+            if (holidayApi) {
+                holidayData = holidayApi.getTodayAndUpcomingHolidays(now);
+                renderHolidaySpotlight(holidayData);
+                renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
+                particles.setFestiveMode(holidayData.today.length > 0);
+            }
         }
     }, 60000);
 

@@ -115,13 +115,20 @@
                             <h2 class="back-title">Календар свят</h2>
                             <span class="back-subtitle" id="holidays-count">Українські дати</span>
                         </div>
+                        <p class="holidays-hint">Натисніть на свято, щоб переглянути його походження та з якого року його відзначають</p>
                     </header>
 
                     <div class="filter-bar" id="holiday-filters" role="group" aria-label="Фільтр категорій свят">
                         <button type="button" class="filter-chip is-active" data-category="all">Усі</button>
                         <button type="button" class="filter-chip" data-category="state">Державні</button>
                         <button type="button" class="filter-chip" data-category="military">Військові</button>
+                        <button type="button" class="filter-chip" data-category="professional">Професійні</button>
                         <button type="button" class="filter-chip" data-category="church">Церковні</button>
+                    </div>
+
+                    <div class="holiday-search-wrap">
+                        <input type="search" id="holiday-search" class="holiday-search"
+                            placeholder="Пошук свята, дати чи місяця..." aria-label="Пошук у календарі свят">
                     </div>
 
                     <div class="holidays-list" id="holidays-list">
