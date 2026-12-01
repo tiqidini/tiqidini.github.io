@@ -633,4 +633,218 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log('ServiceWorker registration failed: ', err);
             });
     }
+
+    // Версія, дата збірки, вікно «Поділитися» (QR) та інструкція встановлення PWA
+    const APP_META = {
+        version: '3.5.0',
+        buildDate: '01.12.2026',
+        installUrl: 'https://tiqidini.github.io/?install=1'
+    };
+
+    const appMetaEl = document.getElementById('app-meta');
+    if (appMetaEl) {
+        appMetaEl.textContent = `v${APP_META.version} · ${APP_META.buildDate}`;
+    }
+
+    const shareDialog = document.getElementById('share-dialog');
+    const installDialog = document.getElementById('install-dialog');
+    const openShareBtn = document.getElementById('open-share-btn');
+    const shareLinkBtn = document.getElementById('share-link-btn');
+    const openInstallFromShareBtn = document.getElementById('open-install-from-share');
+    const shareStatusEl = document.getElementById('share-status');
+    const nativeInstallBtn = document.getElementById('native-install-btn');
+    const installedBadge = document.getElementById('install-installed-badge');
+    const osTabsWrap = installDialog ? installDialog.querySelector('.os-tabs') : null;
+    const osTabButtons = installDialog ? Array.from(installDialog.querySelectorAll('.os-tab-btn[data-os]')) : [];
+    const osPanels = installDialog ? installDialog.querySelectorAll('.os-panel[data-os-panel]') : [];
+
+    const detectPlatformOs = () => {
+        const ua = navigator.userAgent || '';
+        const isAppleTouch = /iPad|iPhone|iPod/i.test(ua)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isAppleTouch) return 'ios';
+        if (/Android/i.test(ua)) return 'android';
+        return 'ios';
+    };
+
+    const isStandaloneInstalled = () => (
+        window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true
+    );
+
+    const setInstallOsTab = (osName, options = {}) => {
+        const { focusTab = false } = options;
+        let activeBtn = null;
+        osTabButtons.forEach(btn => {
+            const active = btn.dataset.os === osName;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-selected', String(active));
+            btn.tabIndex = active ? 0 : -1;
+            if (active) activeBtn = btn;
+        });
+        osPanels.forEach(panel => {
+            panel.hidden = panel.dataset.osPanel !== osName;
+        });
+        if (focusTab && activeBtn) activeBtn.focus();
+    };
+
+    const openDialogSafely = (dialog) => {
+        if (!dialog || dialog.open) return;
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    };
+
+    const closeDialogSafely = (dialog) => {
+        if (!dialog || !dialog.open) return;
+        if (typeof dialog.close === 'function') {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+    };
+
+    const openInstallGuide = () => {
+        setInstallOsTab(detectPlatformOs());
+        if (installedBadge) {
+            installedBadge.hidden = !isStandaloneInstalled();
+        }
+        openDialogSafely(installDialog);
+    };
+
+    // Закриття діалогів по кнопці [data-close-dialog] та по кліку на затемнений фон (backdrop)
+    [shareDialog, installDialog].forEach(dialog => {
+        if (!dialog) return;
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog || e.target.closest('[data-close-dialog]')) {
+                closeDialogSafely(dialog);
+            }
+        });
+    });
+
+    // При закритті інструкції прибираємо ?install=1 з адресного рядка, щоб не показувати повторно
+    if (installDialog) {
+        installDialog.addEventListener('close', () => {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('install')) {
+                url.searchParams.delete('install');
+                const cleanUrl = url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : '') + url.hash;
+                window.history.replaceState({}, '', cleanUrl);
+            }
+        });
+    }
+
+    if (openShareBtn && shareDialog) {
+        openShareBtn.addEventListener('click', () => {
+            if (shareStatusEl) shareStatusEl.textContent = '';
+            openDialogSafely(shareDialog);
+        });
+    }
+
+    if (openInstallFromShareBtn) {
+        openInstallFromShareBtn.addEventListener('click', () => {
+            closeDialogSafely(shareDialog);
+            openInstallGuide();
+        });
+    }
+
+    let shareStatusTimer = null;
+    const setShareStatus = (msg) => {
+        if (!shareStatusEl) return;
+        shareStatusEl.textContent = msg;
+        if (shareStatusTimer) clearTimeout(shareStatusTimer);
+        shareStatusTimer = setTimeout(() => {
+            shareStatusEl.textContent = '';
+        }, 3000);
+    };
+
+    if (shareLinkBtn) {
+        shareLinkBtn.addEventListener('click', async () => {
+            const sharePayload = {
+                title: 'Героїчне протистояння',
+                text: 'Лічильник днів, календар свят та довідник ЗСУ — відкрийте посилання, щоб встановити застосунок:',
+                url: APP_META.installUrl
+            };
+
+            if (typeof navigator.share === 'function') {
+                try {
+                    await navigator.share(sharePayload);
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(APP_META.installUrl);
+                    setShareStatus('Посилання скопійовано ✓');
+                    return;
+                }
+            } catch (_) {}
+
+            setShareStatus(APP_META.installUrl);
+        });
+    }
+
+    osTabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            setInstallOsTab(btn.dataset.os);
+        });
+    });
+
+    if (osTabsWrap) {
+        osTabsWrap.addEventListener('keydown', (e) => {
+            const idx = osTabButtons.indexOf(document.activeElement);
+            if (idx === -1) return;
+            let nextIdx = null;
+            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % osTabButtons.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + osTabButtons.length) % osTabButtons.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = osTabButtons.length - 1;
+            if (nextIdx !== null) {
+                e.preventDefault();
+                setInstallOsTab(osTabButtons[nextIdx].dataset.os, { focusTab: true });
+            }
+        });
+    }
+
+    // Нативна кнопка встановлення для Android / Chrome (beforeinstallprompt)
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (nativeInstallBtn && !isStandaloneInstalled()) {
+            nativeInstallBtn.hidden = false;
+        }
+    });
+
+    if (nativeInstallBtn) {
+        nativeInstallBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try {
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    nativeInstallBtn.hidden = true;
+                    if (installedBadge) installedBadge.hidden = false;
+                }
+            } catch (_) {}
+            deferredInstallPrompt = null;
+        });
+    }
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (nativeInstallBtn) nativeInstallBtn.hidden = true;
+        if (installedBadge) installedBadge.hidden = false;
+    });
+
+    // Автоматичне відкриття інструкції при переході з QR-коду (?install=1)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('install') === '1' && installDialog) {
+        openInstallGuide();
+    }
 });

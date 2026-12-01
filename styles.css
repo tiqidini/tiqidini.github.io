@@ -2109,6 +2109,398 @@ body {
     }
 }
 
+/* Компактний нижній рядок: версія, дата та кнопка поділитися */
+.card-footer {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-meta {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.88;
+}
+
+.share-icon-btn {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
+}
+
+.share-icon-btn:hover {
+    background: rgba(255, 215, 0, 0.14);
+    border-color: rgba(255, 215, 0, 0.48);
+    color: var(--ua-gold);
+}
+
+.share-icon-btn:active {
+    transform: scale(0.95);
+}
+
+/* Нативні модальні вікна (<dialog>) для QR-коду та інструкції встановлення */
+.app-dialog {
+    width: min(410px, calc(100vw - 28px));
+    max-height: min(88dvh, 720px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 20px 20px 18px;
+    border-radius: 26px;
+    border: 1px solid rgba(162, 206, 255, 0.26);
+    background: linear-gradient(160deg, rgba(16, 40, 78, 0.97) 0%, rgba(6, 17, 36, 0.99) 100%);
+    color: var(--text-primary);
+    box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.app-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    animation: dialogIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-dialog::backdrop {
+    background: rgba(2, 8, 20, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+@keyframes dialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.install-head-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.install-brand-img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.dialog-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text-primary);
+}
+
+.dialog-close-btn {
+    appearance: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dialog-close-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.dialog-lead {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-reading);
+    text-wrap: pretty;
+}
+
+.qr-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.qr-image {
+    width: 212px;
+    height: 212px;
+    max-width: 100%;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+    display: block;
+}
+
+.qr-url-chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #b7d7fb;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(0, 87, 183, 0.24);
+    border: 1px solid rgba(110, 178, 255, 0.32);
+}
+
+.dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.dialog-btn {
+    appearance: none;
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 14px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dialog-btn-primary {
+    border: 1px solid rgba(110, 178, 255, 0.45);
+    background: linear-gradient(135deg, var(--ua-blue), var(--ua-blue-bright));
+    color: #ffffff;
+}
+
+.dialog-btn-primary:hover {
+    background: linear-gradient(135deg, #0b66cc, #2b88f2);
+}
+
+.dialog-btn-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+}
+
+.dialog-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.dialog-btn-gold {
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.24), rgba(255, 190, 0, 0.16));
+    color: var(--ua-gold);
+}
+
+.dialog-btn-gold:hover {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.34), rgba(255, 190, 0, 0.24));
+}
+
+.dialog-status {
+    margin: -4px 0 0;
+    min-height: 1.1em;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #79e6a8;
+}
+
+.dialog-status:empty {
+    display: none;
+}
+
+.install-installed-badge {
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(46, 196, 130, 0.16);
+    border: 1px solid rgba(121, 230, 168, 0.42);
+    color: #a9f5ca;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.os-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.os-tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.os-tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.os-tab-btn.is-active {
+    background: rgba(255, 215, 0, 0.18);
+    color: var(--ua-gold);
+}
+
+.os-panel[hidden] {
+    display: none;
+}
+
+.install-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.install-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 13px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.048);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ua-gold);
+    color: #061121;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.step-title {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--text-primary);
+}
+
+.step-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: rgba(140, 196, 255, 0.18);
+    border: 1px solid rgba(140, 196, 255, 0.35);
+    color: #d6ebff;
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+.step-text {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--text-reading);
+    text-wrap: pretty;
+}
+
+.dialog-done-btn {
+    margin-top: 2px;
+}
+
+.share-icon-btn:focus-visible,
+.dialog-close-btn:focus-visible,
+.dialog-btn:focus-visible,
+.os-tab-btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .os-tab-btn[aria-selected="true"] {
+        border: 2px solid Highlight;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
 /* Повага до системного налаштування зменшення руху (prefers-reduced-motion) */
 @media (prefers-reduced-motion: reduce) {
     .orb-blue,
@@ -2116,7 +2508,8 @@ body {
     .orb-deep,
     .logo-medallion,
     .tab-panel,
-    .holiday-origin-panel {
+    .holiday-origin-panel,
+    .app-dialog[open] {
         animation: none !important;
     }
 
@@ -2130,7 +2523,8 @@ body {
     .flashcard-inner,
     .holiday-spotlight,
     .holiday-toggle-icon,
-    .progress-fill {
+    .progress-fill,
+    .share-icon-btn {
         transition-duration: 0.01ms !important;
     }
 

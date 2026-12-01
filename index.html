@@ -149,9 +149,165 @@
                         <!-- Заповнюється динамічно через handbook.js -->
                     </div>
                 </section>
+
+                <!-- Компактний нижній рядок: версія, дата та кнопка поділитися -->
+                <footer class="card-footer">
+                    <span class="app-meta" id="app-meta">v3.5.0 · 01.12.2026</span>
+                    <button type="button" class="share-icon-btn" id="open-share-btn"
+                        aria-label="Поділитися застосунком (QR-код)"
+                        title="Поділитися застосунком">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                    </button>
+                </footer>
             </div>
         </div>
     </main>
+
+    <!-- Модальне вікно «Поділитися» з QR-кодом -->
+    <dialog class="app-dialog" id="share-dialog" aria-labelledby="share-dialog-title">
+        <div class="dialog-head">
+            <h2 class="dialog-title" id="share-dialog-title">Поділитися застосунком</h2>
+            <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити вікно">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <p class="dialog-lead">
+            Наведіть камеру телефону на QR-код — відкриється коротка інструкція, як встановити застосунок на iPhone та Android.
+        </p>
+
+        <div class="qr-card">
+            <img src="qr-install.svg" alt="QR-код для встановлення застосунку Героїчне протистояння"
+                class="qr-image" width="220" height="220" decoding="async">
+            <span class="qr-url-chip">tiqidini.github.io</span>
+        </div>
+
+        <div class="dialog-actions">
+            <button type="button" class="dialog-btn dialog-btn-primary" id="share-link-btn">
+                Надіслати посилання
+            </button>
+            <button type="button" class="dialog-btn dialog-btn-secondary" id="open-install-from-share">
+                Інструкція встановлення
+            </button>
+        </div>
+        <p class="dialog-status" id="share-status" aria-live="polite"></p>
+    </dialog>
+
+    <!-- Модальне вікно інструкції встановлення PWA (iOS та Android) -->
+    <dialog class="app-dialog" id="install-dialog" aria-labelledby="install-dialog-title">
+        <div class="dialog-head">
+            <div class="install-head-brand">
+                <img src="emblem.webp" alt="" width="34" height="34" class="install-brand-img">
+                <h2 class="dialog-title" id="install-dialog-title">Як встановити застосунок</h2>
+            </div>
+            <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити інструкцію">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <p class="dialog-lead">
+            Додайте застосунок на головний екран телефону — він відкриватиметься на весь екран і працюватиме навіть без інтернету.
+        </p>
+
+        <div class="install-installed-badge" id="install-installed-badge" hidden>
+            ✓ Застосунок уже встановлено на цьому пристрої
+        </div>
+
+        <button type="button" class="dialog-btn dialog-btn-gold" id="native-install-btn" hidden>
+            Встановити зараз в один дотик
+        </button>
+
+        <div class="os-tabs" role="tablist" aria-label="Оберіть операційну систему">
+            <button type="button" class="os-tab-btn is-active" id="os-tab-ios" data-os="ios"
+                role="tab" aria-selected="true" aria-controls="os-panel-ios" tabindex="0">
+                iPhone (iOS)
+            </button>
+            <button type="button" class="os-tab-btn" id="os-tab-android" data-os="android"
+                role="tab" aria-selected="false" aria-controls="os-panel-android" tabindex="-1">
+                Android
+            </button>
+        </div>
+
+        <div class="os-panel" id="os-panel-ios" data-os-panel="ios" role="tabpanel" aria-labelledby="os-tab-ios">
+            <ol class="install-steps" role="list">
+                <li class="install-step">
+                    <span class="step-num" aria-hidden="true">1</span>
+                    <div class="step-body">
+                        <strong class="step-title">Відкрийте сайт у Safari</strong>
+                        <p class="step-text">На iPhone додавання на екран працює саме через браузер Safari (якщо посилання відкрилося всередині Telegram чи месенджера — оберіть «Відкрити в Safari»).</p>
+                    </div>
+                </li>
+                <li class="install-step">
+                    <span class="step-num" aria-hidden="true">2</span>
+                    <div class="step-body">
+                        <strong class="step-title">
+                            Натисніть «Поділитися»
+                            <span class="step-glyph" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                                    <polyline points="16 6 12 2 8 6"></polyline>
+                                    <line x1="12" y1="2" x2="12" y2="15"></line>
+                                </svg>
+                            </span>
+                        </strong>
+                        <p class="step-text">Значок квадрата зі стрілкою вгору розташований у нижній панелі Safari (або у верхній на iPad).</p>
+                    </div>
+                </li>
+                <li class="install-step">
+                    <span class="step-num" aria-hidden="true">3</span>
+                    <div class="step-body">
+                        <strong class="step-title">Оберіть «На початковий екран» → «Додати»</strong>
+                        <p class="step-text">Прокрутіть меню трохи вниз (в іншому інтерфейсі — «На екран «Домой»»), натисніть «Додати» — іконка з Тризубом з’явиться на робочому столі.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <div class="os-panel" id="os-panel-android" data-os-panel="android" role="tabpanel" aria-labelledby="os-tab-android" hidden>
+            <ol class="install-steps" role="list">
+                <li class="install-step">
+                    <span class="step-num" aria-hidden="true">1</span>
+                    <div class="step-body">
+                        <strong class="step-title">Відкрийте сайт у Google Chrome</strong>
+                        <p class="step-text">Якщо сторінка відкрилася у вбудованому браузері месенджера, натисніть меню та оберіть «Відкрити в Chrome».</p>
+                    </div>
+                </li>
+                <li class="install-step">
+                    <span class="step-num" aria-hidden="true">2</span>
+                    <div class="step-body">
+                        <strong class="step-title">Натисніть меню <span class="step-glyph" aria-hidden="true">⋮</span> угорі праворуч</strong>
+                        <p class="step-text">Три вертикальні крапки у правому верхньому куті браузера Chrome.</p>
+                    </div>
+                </li>
+                <li class="install-step">
+                    <span class="step-num" aria-hidden="true">3</span>
+                    <div class="step-body">
+                        <strong class="step-title">Оберіть «Встановити застосунок»</strong>
+                        <p class="step-text">Або «Додати на головний екран» → підтвердіть встановлення. Іконка з Тризубом з’явиться серед ваших програм.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <button type="button" class="dialog-btn dialog-btn-primary dialog-done-btn" data-close-dialog>
+            Перейти до застосунку
+        </button>
+    </dialog>
 
     <script src="holidays.js" defer></script>
     <script src="handbook-data.js" defer></script>

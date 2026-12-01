@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v9';
+const CACHE_NAME = 'heroic-counter-v10';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
@@ -12,7 +12,8 @@ const urlsToCache = [
     './manifest.json',
     './emblem.webp',
     './icon-192.png',
-    './icon-512.png'
+    './icon-512.png',
+    './qr-install.svg'
 ];
 
 self.addEventListener('install', function (event) {
