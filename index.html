@@ -3,10 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
 
     <title>Героїчне протистояння</title>
     <meta name="description" content="Лічильник днів героїчного протистояння, календар українських свят та довідник військовослужбовця (ПМ, АКС-74У, Статут ЗСУ).">
@@ -15,6 +13,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="1.png">
     <link rel="apple-touch-icon" href="1.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#061121">
@@ -49,19 +48,23 @@
 
                 <!-- Єдина верхня 3-вкладочна навігація -->
                 <nav class="top-nav" role="tablist" aria-label="Основна навігація">
-                    <button type="button" class="top-nav-btn is-active" data-tab="counter" role="tab" aria-selected="true">
+                    <button type="button" class="top-nav-btn is-active" id="tab-counter" data-tab="counter"
+                        role="tab" aria-selected="true" aria-controls="view-counter" tabindex="0">
                         Лічильник
                     </button>
-                    <button type="button" class="top-nav-btn" data-tab="holidays" role="tab" aria-selected="false">
+                    <button type="button" class="top-nav-btn" id="tab-holidays" data-tab="holidays"
+                        role="tab" aria-selected="false" aria-controls="view-holidays" tabindex="-1">
                         Свята
                     </button>
-                    <button type="button" class="top-nav-btn" data-tab="handbook" role="tab" aria-selected="false">
+                    <button type="button" class="top-nav-btn" id="tab-handbook" data-tab="handbook"
+                        role="tab" aria-selected="false" aria-controls="view-handbook" tabindex="-1">
                         Довідник
                     </button>
                 </nav>
 
                 <!-- Вкладка 1: Лічильник -->
-                <section class="tab-panel is-active" id="view-counter" data-panel="counter" aria-label="Лічильник днів">
+                <section class="tab-panel is-active" id="view-counter" data-panel="counter"
+                    role="tabpanel" aria-labelledby="tab-counter">
                     <div class="date-strip">
                         <span class="current-date" id="current-date">—</span>
                     </div>
@@ -69,12 +72,12 @@
                     <div class="front-body">
                         <div class="logo-stage">
                             <div class="logo-medallion">
-                                <img src="1.png" alt="Шеврон" class="logo">
+                                <img src="1.png" alt="Шеврон підрозділу" class="logo" width="464" height="538" fetchpriority="high">
                             </div>
                         </div>
 
                         <div class="counter-hero">
-                            <h1 id="message" aria-live="polite">
+                            <h1 id="message">
                                 <span class="message-kicker">Сьогодні</span>
                                 <span class="days-wrapper">
                                     <span class="days">0</span>
@@ -101,35 +104,37 @@
                             </div>
                         </div>
 
-                        <div class="holiday-spotlight" id="holiday-spotlight" role="button" tabindex="0"
+                        <button type="button" class="holiday-spotlight" id="holiday-spotlight"
                             title="Натисніть, щоб відкрити календар свят">
                             <!-- Заповнюється динамічно через app.js -->
-                        </div>
+                        </button>
                     </div>
                 </section>
 
                 <!-- Вкладка 2: Календар свят -->
-                <section class="tab-panel" id="view-holidays" data-panel="holidays" aria-label="Календар українських свят" hidden>
+                <section class="tab-panel" id="view-holidays" data-panel="holidays"
+                    role="tabpanel" aria-labelledby="tab-holidays" hidden>
                     <header class="panel-head">
                         <div class="back-title-group">
                             <h2 class="back-title">Календар свят</h2>
-                            <span class="back-subtitle" id="holidays-count">Українські дати</span>
+                            <span class="back-subtitle" id="holidays-count" aria-live="polite" aria-atomic="true">Українські дати</span>
                         </div>
                         <p class="holidays-hint">Натисніть на свято, щоб переглянути його походження та з якого року його відзначають</p>
                     </header>
 
                     <div class="filter-bar" id="holiday-filters" role="group" aria-label="Фільтр категорій свят">
-                        <button type="button" class="filter-chip is-active" data-category="all">Усі</button>
-                        <button type="button" class="filter-chip" data-category="state">Державні</button>
-                        <button type="button" class="filter-chip" data-category="military">Військові</button>
-                        <button type="button" class="filter-chip" data-category="professional">Професійні</button>
-                        <button type="button" class="filter-chip" data-category="church">Церковні</button>
+                        <button type="button" class="filter-chip is-active" data-category="all" aria-pressed="true">Усі</button>
+                        <button type="button" class="filter-chip" data-category="state" aria-pressed="false">Державні</button>
+                        <button type="button" class="filter-chip" data-category="military" aria-pressed="false">Військові</button>
+                        <button type="button" class="filter-chip" data-category="professional" aria-pressed="false">Професійні</button>
+                        <button type="button" class="filter-chip" data-category="church" aria-pressed="false">Церковні</button>
                     </div>
 
-                    <div class="holiday-search-wrap">
+                    <search class="holiday-search-wrap">
+                        <label for="holiday-search" class="sr-only">Пошук у календарі свят</label>
                         <input type="search" id="holiday-search" class="holiday-search"
-                            placeholder="Пошук свята, дати чи місяця..." aria-label="Пошук у календарі свят">
-                    </div>
+                            placeholder="Пошук свята, дати чи місяця..." autocomplete="off">
+                    </search>
 
                     <div class="holidays-list" id="holidays-list">
                         <!-- Заповнюється динамічно через app.js -->
@@ -137,7 +142,9 @@
                 </section>
 
                 <!-- Вкладка 3: Довідник (Зброя, Статут ЗСУ, Тренажер) -->
-                <section class="tab-panel" id="view-handbook" data-panel="handbook" aria-label="Довідник: Зброя та Статут ЗСУ" hidden>
+                <section class="tab-panel" id="view-handbook" data-panel="handbook"
+                    role="tabpanel" aria-labelledby="tab-handbook" hidden>
+                    <h2 class="sr-only">Довідник: Зброя, Статут ЗСУ та Тренажер</h2>
                     <div class="handbook-root" id="handbook-root">
                         <!-- Заповнюється динамічно через handbook.js -->
                     </div>
@@ -146,11 +153,11 @@
         </div>
     </main>
 
-    <script src="holidays.js"></script>
-    <script src="handbook-data.js"></script>
-    <script src="weapon-svg.js"></script>
-    <script src="handbook.js"></script>
-    <script src="app.js"></script>
+    <script src="holidays.js" defer></script>
+    <script src="handbook-data.js" defer></script>
+    <script src="weapon-svg.js" defer></script>
+    <script src="handbook.js" defer></script>
+    <script src="app.js" defer></script>
 </body>
 
 </html>

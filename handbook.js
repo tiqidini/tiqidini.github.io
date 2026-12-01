@@ -63,7 +63,7 @@
             return `<li class="read-item"><span class="read-item-dot" aria-hidden="true"></span><span class="read-item-text">${bodyHtml}</span></li>`;
         }).join('');
 
-        return `<ul class="${listClasses}">${rows}</ul>`;
+        return `<ul class="${listClasses}" role="list">${rows}</ul>`;
     }
 
     function initHandbook() {
@@ -71,6 +71,12 @@
         const data = global.HANDBOOK_DATA;
         const svgApi = global.WEAPON_SVG;
         if (!root || !data || !svgApi) return;
+
+        const reducedMotionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+            ? window.matchMedia('(prefers-reduced-motion: reduce)')
+            : { matches: false };
+
+        const HB_SECTIONS = ['weapons', 'statute', 'trainer'];
 
         const state = {
             section: 'weapons', // 'weapons' | 'statute' | 'trainer'
@@ -138,9 +144,9 @@
                 <div class="hb-read-bar" aria-label="Налаштування шрифту для читання">
                     <span class="hb-read-label">Розмір тексту</span>
                     <div class="font-size-group" role="group" aria-label="Розмір шрифту">
-                        <button type="button" class="font-size-btn ${state.fontSize === 'sm' ? 'is-active' : ''}" data-font-size="sm" aria-label="Компактний шрифт" title="Компактний">А−</button>
-                        <button type="button" class="font-size-btn ${state.fontSize === 'md' ? 'is-active' : ''}" data-font-size="md" aria-label="Звичайний шрифт" title="Комфортний">А</button>
-                        <button type="button" class="font-size-btn ${state.fontSize === 'lg' ? 'is-active' : ''}" data-font-size="lg" aria-label="Збільшений шрифт" title="Великий">А+</button>
+                        <button type="button" class="font-size-btn ${state.fontSize === 'sm' ? 'is-active' : ''}" data-font-size="sm" aria-pressed="${state.fontSize === 'sm'}" aria-label="Компактний шрифт" title="Компактний">А−</button>
+                        <button type="button" class="font-size-btn ${state.fontSize === 'md' ? 'is-active' : ''}" data-font-size="md" aria-pressed="${state.fontSize === 'md'}" aria-label="Звичайний шрифт" title="Комфортний">А</button>
+                        <button type="button" class="font-size-btn ${state.fontSize === 'lg' ? 'is-active' : ''}" data-font-size="lg" aria-pressed="${state.fontSize === 'lg'}" aria-label="Збільшений шрифт" title="Великий">А+</button>
                     </div>
                 </div>
             `;
@@ -155,11 +161,11 @@
             const svgMarkup = state.weaponId === 'pm' ? svgApi.getPmSvg() : svgApi.getAks74uSvg();
 
             return `
-                <div class="hb-subbar">
-                    <button type="button" class="hb-pill ${state.weaponId === 'pm' ? 'is-active' : ''}" data-weapon="pm">
+                <div class="hb-subbar" role="group" aria-label="Вибір зброї">
+                    <button type="button" class="hb-pill ${state.weaponId === 'pm' ? 'is-active' : ''}" data-weapon="pm" aria-pressed="${state.weaponId === 'pm'}">
                         ПМ · 9 мм
                     </button>
-                    <button type="button" class="hb-pill ${state.weaponId === 'aks74u' ? 'is-active' : ''}" data-weapon="aks74u">
+                    <button type="button" class="hb-pill ${state.weaponId === 'aks74u' ? 'is-active' : ''}" data-weapon="aks74u" aria-pressed="${state.weaponId === 'aks74u'}">
                         АКС-74У · 5,45 мм
                     </button>
                 </div>
@@ -185,7 +191,7 @@
                     <div class="blueprint-stage">${svgMarkup}</div>
                 </div>
 
-                <div class="part-inspector" id="part-inspector">
+                <div class="part-inspector" id="part-inspector" aria-live="polite">
                     <div class="inspector-head">
                         <span class="inspector-num">${activePart.number}</span>
                         <div class="inspector-titles">
@@ -204,7 +210,7 @@
                 <div class="parts-list-title">Усі основні частини (${weapon.parts.length}):</div>
                 <div class="parts-accordion">
                     ${weapon.parts.map(p => `
-                        <button type="button" class="part-row ${p.id === activePart.id ? 'is-selected' : ''}" data-select-part="${p.id}">
+                        <button type="button" class="part-row ${p.id === activePart.id ? 'is-selected' : ''}" data-select-part="${p.id}" aria-pressed="${p.id === activePart.id}">
                             <span class="part-row-num">${p.number}</span>
                             <span class="part-row-name">${escapeHtml(p.name)}</span>
                             <span class="part-row-count">${p.details.length} дет.</span>
@@ -219,12 +225,59 @@
             return text.toLowerCase().includes(q.toLowerCase());
         }
 
+        function buildStatuteFlowHtml(st, q) {
+            if (!st.flowSteps || state.statuteMode !== 'summary' || q) return '';
+            return `
+                <div class="flow-steps">
+                    ${st.flowSteps.map(fs => `
+                        <div class="flow-card">
+                            <span class="flow-step-num">${escapeHtml(fs.step)}</span>
+                            <div class="flow-body">
+                                <div class="flow-title">${escapeHtml(fs.title)}</div>
+                                <div class="flow-text">${escapeHtml(fs.text)}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function buildStatuteCardsHtml(st, q) {
+            if (state.statuteMode === 'summary') {
+                const cards = st.summaryCards.filter(card =>
+                    matchesQuery(card.title + ' ' + card.badge + ' ' + card.items.join(' '), q)
+                );
+                return cards.length > 0 ? cards.map(card => `
+                    <article class="study-card tone-${card.tone || 'blue'}">
+                        <div class="study-card-top">
+                            <span class="study-badge">${escapeHtml(card.badge)}</span>
+                        </div>
+                        <h4 class="study-title">${escapeHtml(card.title)}</h4>
+                        ${renderReadableList(card.items, { className: 'study-list', highlightLeads: true })}
+                    </article>
+                `).join('') : '<div class="empty-state" role="status">За вашим запитом у конспекті нічого не знайдено.</div>';
+            }
+
+            const articles = st.articles.filter(art =>
+                matchesQuery(art.num + ' ' + art.tag + ' ' + art.points.join(' '), q)
+            );
+            return articles.length > 0 ? articles.map(art => `
+                <article class="article-card">
+                    <div class="article-head">
+                        <span class="article-num">${escapeHtml(art.num)}</span>
+                        <span class="article-tag">${escapeHtml(art.tag)}</span>
+                    </div>
+                    ${renderReadableList(art.points, { className: 'article-points', highlightLeads: true })}
+                </article>
+            `).join('') : '<div class="empty-state" role="status">За вашим запитом статей не знайдено.</div>';
+        }
+
         function renderStatuteSection() {
             const st = data.STATUTES[state.statuteId];
             const q = state.statuteQuery.trim();
 
             const topicButtons = Object.values(data.STATUTES).map(item => `
-                <button type="button" class="hb-pill ${item.id === state.statuteId ? 'is-active' : ''}" data-statute="${item.id}">
+                <button type="button" class="hb-pill ${item.id === state.statuteId ? 'is-active' : ''}" data-statute="${item.id}" aria-pressed="${item.id === state.statuteId}">
                     ${escapeHtml(item.shortTitle)}
                 </button>
             `).join('');
@@ -240,51 +293,8 @@
                 </div>
             ` : '';
 
-            const flowBlock = (st.flowSteps && state.statuteMode === 'summary' && !q) ? `
-                <div class="flow-steps">
-                    ${st.flowSteps.map(fs => `
-                        <div class="flow-card">
-                            <span class="flow-step-num">${escapeHtml(fs.step)}</span>
-                            <div class="flow-body">
-                                <div class="flow-title">${escapeHtml(fs.title)}</div>
-                                <div class="flow-text">${escapeHtml(fs.text)}</div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            ` : '';
-
-            let contentHtml = '';
-            if (state.statuteMode === 'summary') {
-                const cards = st.summaryCards.filter(card =>
-                    matchesQuery(card.title + ' ' + card.badge + ' ' + card.items.join(' '), q)
-                );
-                contentHtml = cards.length > 0 ? cards.map(card => `
-                    <article class="study-card tone-${card.tone || 'blue'}">
-                        <div class="study-card-top">
-                            <span class="study-badge">${escapeHtml(card.badge)}</span>
-                        </div>
-                        <h4 class="study-title">${escapeHtml(card.title)}</h4>
-                        ${renderReadableList(card.items, { className: 'study-list', highlightLeads: true })}
-                    </article>
-                `).join('') : '<div class="empty-state">За вашим запитом у конспекті нічого не знайдено.</div>';
-            } else {
-                const articles = st.articles.filter(art =>
-                    matchesQuery(art.num + ' ' + art.tag + ' ' + art.points.join(' '), q)
-                );
-                contentHtml = articles.length > 0 ? articles.map(art => `
-                    <article class="article-card">
-                        <div class="article-head">
-                            <span class="article-num">${escapeHtml(art.num)}</span>
-                            <span class="article-tag">${escapeHtml(art.tag)}</span>
-                        </div>
-                        ${renderReadableList(art.points, { className: 'article-points', highlightLeads: true })}
-                    </article>
-                `).join('') : '<div class="empty-state">За вашим запитом статей не знайдено.</div>';
-            }
-
             return `
-                <div class="hb-subbar hb-subbar-scroll">
+                <div class="hb-subbar hb-subbar-scroll" role="group" aria-label="Теми Статуту ЗСУ">
                     ${topicButtons}
                 </div>
 
@@ -297,22 +307,24 @@
 
                 <div class="statute-controls">
                     <div class="view-toggle" role="group" aria-label="Формат читання">
-                        <button type="button" class="view-toggle-btn ${state.statuteMode === 'summary' ? 'is-active' : ''}" data-statute-mode="summary">
+                        <button type="button" class="view-toggle-btn ${state.statuteMode === 'summary' ? 'is-active' : ''}" data-statute-mode="summary" aria-pressed="${state.statuteMode === 'summary'}">
                             Швидкий конспект
                         </button>
-                        <button type="button" class="view-toggle-btn ${state.statuteMode === 'articles' ? 'is-active' : ''}" data-statute-mode="articles">
+                        <button type="button" class="view-toggle-btn ${state.statuteMode === 'articles' ? 'is-active' : ''}" data-statute-mode="articles" aria-pressed="${state.statuteMode === 'articles'}">
                             Постатейно
                         </button>
                     </div>
-                    <input type="search" id="statute-search" class="statute-search"
-                        placeholder="Пошук по розділу..." value="${escapeHtml(state.statuteQuery)}"
-                        aria-label="Пошук по статтях">
+                    <search class="statute-search-wrap">
+                        <label for="statute-search" class="sr-only">Пошук по статтях та конспекту</label>
+                        <input type="search" id="statute-search" class="statute-search"
+                            placeholder="Пошук по розділу..." value="${escapeHtml(state.statuteQuery)}" autocomplete="off">
+                    </search>
                 </div>
 
                 ${metaBlock}
-                ${flowBlock}
-                <div class="statute-cards-stack">
-                    ${contentHtml}
+                <div id="statute-flow-wrap">${buildStatuteFlowHtml(st, q)}</div>
+                <div class="statute-cards-stack" id="statute-cards-stack">
+                    ${buildStatuteCardsHtml(st, q)}
                 </div>
 
                 <a class="official-source-link" href="${data.STATUTE_URL}" target="_blank" rel="noopener noreferrer">
@@ -329,44 +341,46 @@
             const card = deck[state.trainerIndex] || deck[0];
 
             return `
-                <div class="hb-subbar">
-                    <button type="button" class="hb-pill ${state.trainerTopic === 'all' ? 'is-active' : ''}" data-topic="all">Усі (${data.FLASHCARDS.length})</button>
-                    <button type="button" class="hb-pill ${state.trainerTopic === 'weapons' ? 'is-active' : ''}" data-topic="weapons">ПМ і АКС-74У</button>
-                    <button type="button" class="hb-pill ${state.trainerTopic === 'weapon_law' ? 'is-active' : ''}" data-topic="weapon_law">Ст. 20–25</button>
-                    <button type="button" class="hb-pill ${state.trainerTopic === 'duty' ? 'is-active' : ''}" data-topic="duty">Наряд</button>
+                <div class="hb-subbar" role="group" aria-label="Теми тренажера">
+                    <button type="button" class="hb-pill ${state.trainerTopic === 'all' ? 'is-active' : ''}" data-topic="all" aria-pressed="${state.trainerTopic === 'all'}">Усі (${data.FLASHCARDS.length})</button>
+                    <button type="button" class="hb-pill ${state.trainerTopic === 'weapons' ? 'is-active' : ''}" data-topic="weapons" aria-pressed="${state.trainerTopic === 'weapons'}">ПМ і АКС-74У</button>
+                    <button type="button" class="hb-pill ${state.trainerTopic === 'weapon_law' ? 'is-active' : ''}" data-topic="weapon_law" aria-pressed="${state.trainerTopic === 'weapon_law'}">Ст. 20–25</button>
+                    <button type="button" class="hb-pill ${state.trainerTopic === 'duty' ? 'is-active' : ''}" data-topic="duty" aria-pressed="${state.trainerTopic === 'duty'}">Наряд</button>
                 </div>
 
                 ${renderFontSizeBar()}
 
                 <div class="trainer-progress">
-                    <div class="trainer-progress-top">
+                    <div class="trainer-progress-top" aria-live="polite" aria-atomic="true">
                         <span>Засвоєно: <strong>${knownInTopic} / ${totalInTopic}</strong> (${pct}%)</span>
                         <span>Картка ${state.trainerIndex + 1} з ${totalInTopic}</span>
                     </div>
-                    <div class="progress-track">
+                    <div class="progress-track" aria-hidden="true">
                         <div class="progress-fill" style="width: ${pct}%"></div>
                     </div>
                 </div>
 
                 ${card ? `
                     <div class="flashcard-scene">
-                        <div class="flashcard-inner ${state.trainerFlipped ? 'is-flipped' : ''}" id="flashcard-inner" role="button" tabindex="0" aria-label="Натисніть, щоб перевернути картку">
-                            <div class="flashcard-face flashcard-front">
-                                <div class="fc-top">
+                        <button type="button" class="flashcard-inner ${state.trainerFlipped ? 'is-flipped' : ''}" id="flashcard-inner"
+                            aria-pressed="${state.trainerFlipped}"
+                            aria-label="${state.trainerFlipped ? 'Відповідь показано. Натисніть, щоб повернути питання' : 'Натисніть, щоб перевернути картку і побачити відповідь'}">
+                            <span class="flashcard-face flashcard-front">
+                                <span class="fc-top">
                                     <span class="study-badge">${escapeHtml(card.topicLabel)}</span>
                                     ${state.knownIds.has(card.id) ? '<span class="fc-known-tag">Засвоєно ✓</span>' : ''}
-                                </div>
-                                <div class="fc-question">${escapeHtml(card.question)}</div>
-                                <div class="fc-hint">Натисніть на картку, щоб перевірити відповідь ↻</div>
-                            </div>
-                            <div class="flashcard-face flashcard-back">
-                                <div class="fc-top">
+                                </span>
+                                <span class="fc-question">${escapeHtml(card.question)}</span>
+                                <span class="fc-hint">Натисніть на картку, щоб перевірити відповідь ↻</span>
+                            </span>
+                            <span class="flashcard-face flashcard-back">
+                                <span class="fc-top">
                                     <span class="study-badge">${escapeHtml(card.ref)}</span>
-                                </div>
-                                <div class="fc-answer">${escapeHtml(card.answer)}</div>
-                                <div class="fc-hint">Оцініть, наскільки впевнено ви знаєте відповідь</div>
-                            </div>
-                        </div>
+                                </span>
+                                <span class="fc-answer">${escapeHtml(card.answer)}</span>
+                                <span class="fc-hint">Оцініть, наскільки впевнено ви знаєте відповідь</span>
+                            </span>
+                        </button>
                     </div>
 
                     <div class="trainer-actions">
@@ -381,9 +395,9 @@
 
                 <div class="trainer-footer">
                     <button type="button" class="trainer-mini-btn" data-trainer-action="prev">← Назад</button>
+                    <button type="button" class="trainer-mini-btn" data-trainer-action="next">Далі →</button>
                     <button type="button" class="trainer-mini-btn" data-trainer-action="shuffle">Перемішати</button>
                     <button type="button" class="trainer-mini-btn" data-trainer-action="reset">Скинути прогрес</button>
-                    <button type="button" class="trainer-mini-btn" data-trainer-action="next">Далі →</button>
                 </div>
             `;
         }
@@ -392,11 +406,16 @@
             const box = document.getElementById('blueprint-box');
             if (!box) return;
             box.querySelectorAll('.svg-part, .svg-pin').forEach(el => {
-                el.classList.toggle('is-active', el.dataset.partId === state.activePartId);
+                const isActive = el.dataset.partId === state.activePartId;
+                el.classList.toggle('is-active', isActive);
+                if (el.classList.contains('svg-part')) {
+                    el.setAttribute('aria-pressed', String(isActive));
+                }
             });
         }
 
-        function render() {
+        function render(options = {}) {
+            const { focusActiveTab = false } = options;
             let bodyHtml = '';
             if (state.section === 'weapons') {
                 bodyHtml = renderWeaponsSection();
@@ -408,23 +427,33 @@
 
             root.innerHTML = `
                 <div class="hb-nav" role="tablist" aria-label="Розділи довідника">
-                    <button type="button" class="hb-nav-btn ${state.section === 'weapons' ? 'is-active' : ''}" data-hb-section="weapons" role="tab" aria-selected="${state.section === 'weapons'}">
+                    <button type="button" class="hb-nav-btn ${state.section === 'weapons' ? 'is-active' : ''}" id="hb-tab-weapons"
+                        data-hb-section="weapons" role="tab" aria-selected="${state.section === 'weapons'}"
+                        aria-controls="hb-scroll" tabindex="${state.section === 'weapons' ? '0' : '-1'}">
                         Зброя
                     </button>
-                    <button type="button" class="hb-nav-btn ${state.section === 'statute' ? 'is-active' : ''}" data-hb-section="statute" role="tab" aria-selected="${state.section === 'statute'}">
+                    <button type="button" class="hb-nav-btn ${state.section === 'statute' ? 'is-active' : ''}" id="hb-tab-statute"
+                        data-hb-section="statute" role="tab" aria-selected="${state.section === 'statute'}"
+                        aria-controls="hb-scroll" tabindex="${state.section === 'statute' ? '0' : '-1'}">
                         Статут ЗСУ
                     </button>
-                    <button type="button" class="hb-nav-btn ${state.section === 'trainer' ? 'is-active' : ''}" data-hb-section="trainer" role="tab" aria-selected="${state.section === 'trainer'}">
+                    <button type="button" class="hb-nav-btn ${state.section === 'trainer' ? 'is-active' : ''}" id="hb-tab-trainer"
+                        data-hb-section="trainer" role="tab" aria-selected="${state.section === 'trainer'}"
+                        aria-controls="hb-scroll" tabindex="${state.section === 'trainer' ? '0' : '-1'}">
                         Тренажер
                     </button>
                 </div>
-                <div class="hb-scroll" id="hb-scroll">
+                <div class="hb-scroll" id="hb-scroll" role="tabpanel" aria-labelledby="hb-tab-${state.section}">
                     ${bodyHtml}
                 </div>
             `;
 
             if (state.section === 'weapons') {
                 syncSvgHighlight();
+            }
+            if (focusActiveTab) {
+                const activeTabBtn = document.getElementById(`hb-tab-${state.section}`);
+                if (activeTabBtn) activeTabBtn.focus();
             }
         }
 
@@ -434,11 +463,12 @@
             const prevScroll = document.getElementById('hb-scroll')?.scrollTop || 0;
             render();
             const scrollEl = document.getElementById('hb-scroll');
+            const scrollBehavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
             if (scrollEl) {
                 if (scrollToInspector) {
                     const inspector = document.getElementById('part-inspector');
                     if (inspector) {
-                        inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        inspector.scrollIntoView({ behavior: scrollBehavior, block: 'nearest' });
                     }
                 } else {
                     scrollEl.scrollTop = prevScroll;
@@ -455,7 +485,9 @@
                     applyFontScale();
                     saveFontSize();
                     root.querySelectorAll('[data-font-size]').forEach(btn => {
-                        btn.classList.toggle('is-active', btn.dataset.fontSize === state.fontSize);
+                        const active = btn.dataset.fontSize === state.fontSize;
+                        btn.classList.toggle('is-active', active);
+                        btn.setAttribute('aria-pressed', String(active));
                     });
                 }
                 return;
@@ -486,7 +518,9 @@
             if (partRow) {
                 selectWeaponPart(partRow.dataset.selectPart, false);
                 const bp = document.getElementById('blueprint-box');
-                if (bp) bp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (bp) {
+                    bp.scrollIntoView({ behavior: reducedMotionQuery.matches ? 'auto' : 'smooth', block: 'nearest' });
+                }
                 return;
             }
 
@@ -517,6 +551,13 @@
             if (fc) {
                 state.trainerFlipped = !state.trainerFlipped;
                 fc.classList.toggle('is-flipped', state.trainerFlipped);
+                fc.setAttribute('aria-pressed', String(state.trainerFlipped));
+                fc.setAttribute(
+                    'aria-label',
+                    state.trainerFlipped
+                        ? 'Відповідь показано. Натисніть, щоб повернути питання'
+                        : 'Натисніть, щоб перевернути картку і побачити відповідь'
+                );
                 return;
             }
 
@@ -555,29 +596,54 @@
         root.addEventListener('input', (e) => {
             if (e.target && e.target.id === 'statute-search') {
                 state.statuteQuery = e.target.value;
-                const cursor = e.target.selectionStart;
-                render();
-                const input = document.getElementById('statute-search');
-                if (input) {
-                    input.focus();
-                    try { input.setSelectionRange(cursor, cursor); } catch (_) {}
-                }
+                const st = data.STATUTES[state.statuteId];
+                const q = state.statuteQuery.trim();
+                const flowWrap = document.getElementById('statute-flow-wrap');
+                const stackEl = document.getElementById('statute-cards-stack');
+                if (flowWrap) flowWrap.innerHTML = buildStatuteFlowHtml(st, q);
+                if (stackEl) stackEl.innerHTML = buildStatuteCardsHtml(st, q);
             }
         });
 
         root.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            const hbTab = e.target.closest('.hb-nav-btn[data-hb-section]');
+            if (hbTab) {
+                const currentIndex = HB_SECTIONS.indexOf(hbTab.dataset.hbSection);
+                let nextIndex = null;
+                if (e.key === 'ArrowRight') {
+                    nextIndex = (currentIndex + 1) % HB_SECTIONS.length;
+                } else if (e.key === 'ArrowLeft') {
+                    nextIndex = (currentIndex - 1 + HB_SECTIONS.length) % HB_SECTIONS.length;
+                } else if (e.key === 'Home') {
+                    nextIndex = 0;
+                } else if (e.key === 'End') {
+                    nextIndex = HB_SECTIONS.length - 1;
+                }
+                if (nextIndex !== null) {
+                    e.preventDefault();
+                    state.section = HB_SECTIONS[nextIndex];
+                    render({ focusActiveTab: true });
+                    return;
+                }
+            }
+
+            const svgTarget = e.target.closest('[data-part-id]');
+            if (svgTarget) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    selectWeaponPart(svgTarget.dataset.partId, true);
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                }
+            }
+        });
+
+        root.addEventListener('keyup', (e) => {
+            if (e.key === ' ') {
                 const svgTarget = e.target.closest('[data-part-id]');
                 if (svgTarget) {
                     e.preventDefault();
                     selectWeaponPart(svgTarget.dataset.partId, true);
-                    return;
-                }
-                const fc = e.target.closest('#flashcard-inner');
-                if (fc) {
-                    e.preventDefault();
-                    state.trainerFlipped = !state.trainerFlipped;
-                    fc.classList.toggle('is-flipped', state.trainerFlipped);
                 }
             }
         });

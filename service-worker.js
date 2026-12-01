@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v7';
+const CACHE_NAME = 'heroic-counter-v8';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
@@ -50,7 +50,7 @@ self.addEventListener('fetch', function (event) {
                 return cache.match(event.request).then(function (cached) {
                     if (cached) return cached;
                     return fetch(event.request).then(function (response) {
-                        if (response && (response.status === 200 || response.type === 'opaque')) {
+                        if (response && response.ok && response.status === 200) {
                             cache.put(event.request, response.clone());
                         }
                         return response;
@@ -66,7 +66,7 @@ self.addEventListener('fetch', function (event) {
             caches.open(FONT_CACHE_NAME).then(function (cache) {
                 return fetch(event.request)
                     .then(function (response) {
-                        if (response && (response.status === 200 || response.type === 'opaque')) {
+                        if (response && response.ok && response.status === 200) {
                             cache.put(event.request, response.clone());
                         }
                         return response;

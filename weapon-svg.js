@@ -3,7 +3,7 @@
 
     function getPmSvg() {
         return `
-<svg class="weapon-blueprint" viewBox="0 0 640 370" role="img" aria-label="Інтерактивна схема 9-мм пістолета Макарова">
+<svg class="weapon-blueprint" viewBox="0 0 640 370" role="group" aria-label="Інтерактивна схема 9-мм пістолета Макарова">
     <defs>
         <pattern id="pm-grid" width="24" height="24" patternUnits="userSpaceOnUse">
             <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(140, 196, 255, 0.08)" stroke-width="1"/>
@@ -144,7 +144,7 @@
 
     function getAks74uSvg() {
         return `
-<svg class="weapon-blueprint" viewBox="0 0 760 360" role="img" aria-label="Інтерактивна схема 5,45-мм автомата АКС-74У">
+<svg class="weapon-blueprint" viewBox="0 0 760 360" role="group" aria-label="Інтерактивна схема 5,45-мм автомата АКС-74У">
     <defs>
         <pattern id="aks-grid" width="24" height="24" patternUnits="userSpaceOnUse">
             <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(140, 196, 255, 0.08)" stroke-width="1"/>

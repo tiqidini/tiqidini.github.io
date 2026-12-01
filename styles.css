@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark;
     --ua-blue: #0057b7;
     --ua-blue-bright: #1e7be6;
     --ua-gold: #ffd700;
@@ -7,6 +8,9 @@
     --glass-bg: linear-gradient(155deg, rgba(16, 40, 78, 0.78) 0%, rgba(7, 17, 36, 0.92) 100%);
     --glass-border: rgba(255, 255, 255, 0.17);
     --glass-highlight: rgba(255, 255, 255, 0.28);
+    --scrollbar-thumb: rgba(148, 186, 232, 0.52);
+    --scrollbar-track: rgba(255, 255, 255, 0.05);
+    --focus-ring: #ffd700;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
     --font-heading: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
     --font-display: 'Unbounded', 'Manrope', sans-serif;
@@ -23,6 +27,18 @@
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 
 html,
@@ -57,7 +73,6 @@ body {
     border-radius: 50%;
     filter: blur(80px);
     opacity: 0.72;
-    will-change: transform;
 }
 
 .orb-blue {
@@ -135,7 +150,6 @@ body {
     height: min(700px, 100%);
     max-height: 100%;
     transform-style: preserve-3d;
-    will-change: transform, max-width;
     opacity: 0;
     transform: translateY(20px) scale(0.985);
     animation: sceneEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -216,7 +230,7 @@ body {
     padding: 9px 10px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
     white-space: nowrap;
 }
 
@@ -438,6 +452,9 @@ body {
 
 /* Плашка свята */
 .holiday-spotlight {
+    appearance: none;
+    font: inherit;
+    color: inherit;
     width: 100%;
     padding: 14px 16px;
     border-radius: 20px;
@@ -445,7 +462,7 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.13);
     text-align: left;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -469,6 +486,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
 }
 
 .spotlight-kicker {
@@ -487,6 +505,7 @@ body {
 }
 
 .spotlight-title {
+    display: block;
     font-family: var(--font-heading);
     font-size: 0.98rem;
     font-weight: 700;
@@ -500,6 +519,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    width: 100%;
     font-size: 0.82rem;
     line-height: 1.45;
     color: var(--text-reading);
@@ -567,7 +587,7 @@ body {
     padding: 6px 12px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .filter-chip:hover {
@@ -582,6 +602,7 @@ body {
 }
 
 .holiday-search-wrap {
+    display: block;
     margin-bottom: 10px;
     flex-shrink: 0;
 }
@@ -595,8 +616,7 @@ body {
     color: var(--text-primary);
     font-family: var(--font-body);
     font-size: 0.88rem;
-    outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .holiday-search::placeholder {
@@ -613,28 +633,37 @@ body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding-right: 6px;
     display: flex;
     flex-direction: column;
     gap: 11px;
-    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.holidays-list::-webkit-scrollbar,
-.hb-scroll::-webkit-scrollbar {
-    width: 5px;
-}
+@supports not (scrollbar-color: auto) {
+    .holidays-list,
+    .hb-scroll {
+        scrollbar-width: auto;
+    }
 
-.holidays-list::-webkit-scrollbar-track,
-.hb-scroll::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 999px;
-}
+    .holidays-list::-webkit-scrollbar,
+    .hb-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
 
-.holidays-list::-webkit-scrollbar-thumb,
-.hb-scroll::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
+    .holidays-list::-webkit-scrollbar-track,
+    .hb-scroll::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+        border-radius: 999px;
+    }
+
+    .holidays-list::-webkit-scrollbar-thumb,
+    .hb-scroll::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+    }
 }
 
 .holiday-item {
@@ -645,9 +674,26 @@ body {
     display: flex;
     flex-direction: column;
     gap: 7px;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 136px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.holiday-card-trigger {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
     cursor: pointer;
-    outline: none;
-    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-radius: 10px;
 }
 
 .holiday-item:hover {
@@ -655,9 +701,10 @@ body {
     border-color: rgba(255, 255, 255, 0.18);
 }
 
-.holiday-item:focus-visible {
-    border-color: rgba(255, 215, 0, 0.65);
-    box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.22);
+.holiday-item:has(.holiday-card-trigger:focus-visible) {
+    border-color: rgba(255, 215, 0, 0.72);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 .holiday-item.is-expanded {
@@ -864,7 +911,7 @@ body {
     padding: 9px 10px;
     border-radius: 14px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .hb-nav-btn:hover {
@@ -899,7 +946,7 @@ body {
     padding: 7px 13px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .hb-pill:hover {
@@ -954,7 +1001,7 @@ body {
     padding: 4px 8px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .font-size-btn:hover {
@@ -1076,29 +1123,33 @@ body {
 
 .svg-part {
     cursor: pointer;
-    outline: none;
     transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.svg-part:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 .svg-part .part-fill {
     fill: url(#metalGrad);
     stroke: rgba(162, 206, 255, 0.62);
     stroke-width: 2;
-    transition: all 0.2s ease;
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
 }
 
 .svg-part .part-fill-sub {
     fill: rgba(34, 72, 128, 0.55);
     stroke: rgba(162, 206, 255, 0.52);
     stroke-width: 1.8;
-    transition: all 0.2s ease;
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
 }
 
 .svg-part .part-accent {
     fill: rgba(108, 172, 245, 0.42);
     stroke: rgba(190, 224, 255, 0.85);
     stroke-width: 1.8;
-    transition: all 0.2s ease;
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
 }
 
 .svg-part .part-accent-stroke {
@@ -1178,7 +1229,7 @@ body {
     fill: #0c2650;
     stroke: rgba(162, 206, 255, 0.85);
     stroke-width: 2;
-    transition: all 0.2s ease;
+    transition: fill 0.2s ease, stroke 0.2s ease;
 }
 
 .svg-pin .pin-num {
@@ -1330,7 +1381,7 @@ body {
     font-family: var(--font-body);
     text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .part-row:hover {
@@ -1406,7 +1457,7 @@ body {
     padding: 7px 13px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .view-toggle-btn.is-active {
@@ -1414,9 +1465,14 @@ body {
     color: var(--ua-gold);
 }
 
-.statute-search {
+.statute-search-wrap {
     flex: 1;
     min-width: 160px;
+    display: block;
+}
+
+.statute-search {
+    width: 100%;
     padding: 9px 14px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1424,8 +1480,7 @@ body {
     color: var(--text-primary);
     font-family: var(--font-body);
     font-size: 0.9rem;
-    outline: none;
-    transition: border-color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .statute-search::placeholder {
@@ -1434,6 +1489,10 @@ body {
 
 .statute-search:focus {
     border-color: rgba(255, 215, 0, 0.55);
+}
+
+#statute-flow-wrap:empty {
+    display: none;
 }
 
 .statute-passport {
@@ -1537,6 +1596,8 @@ body {
     display: flex;
     flex-direction: column;
     gap: 11px;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 240px;
 }
 
 .study-card.tone-gold {
@@ -1698,7 +1759,7 @@ body {
     font-weight: 600;
     text-align: center;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     margin-top: 2px;
 }
 
@@ -1755,9 +1816,19 @@ body {
 }
 
 .flashcard-inner {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    display: block;
     position: relative;
     width: 100%;
     min-height: 265px;
+    border-radius: 22px;
     transform-style: preserve-3d;
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
@@ -1796,6 +1867,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
 }
 
 .fc-known-tag {
@@ -1805,6 +1877,7 @@ body {
 }
 
 .fc-question {
+    display: block;
     font-family: var(--font-heading);
     font-size: calc(1.08rem * var(--read-scale, 1));
     font-weight: 700;
@@ -1815,6 +1888,7 @@ body {
 }
 
 .fc-answer {
+    display: block;
     font-family: var(--font-body);
     font-size: calc(0.96rem * var(--read-scale, 1));
     font-weight: 400;
@@ -1825,6 +1899,8 @@ body {
 }
 
 .fc-hint {
+    display: block;
+    width: 100%;
     font-size: 0.78rem;
     line-height: 1.4;
     color: var(--text-muted);
@@ -1845,7 +1921,7 @@ body {
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-repeat {
@@ -1871,9 +1947,12 @@ body {
 .trainer-footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
+}
+
+.trainer-footer [data-trainer-action="shuffle"] {
+    margin-left: auto;
 }
 
 .trainer-mini-btn {
@@ -1887,12 +1966,50 @@ body {
     padding: 9px 12px;
     border-radius: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .trainer-mini-btn:hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
+}
+
+/* Доступні контрастні індикатори фокуса для клавіатурної навігації (WCAG 2.4.7 / 1.4.11) */
+.top-nav-btn:focus-visible,
+.hb-nav-btn:focus-visible,
+.filter-chip:focus-visible,
+.hb-pill:focus-visible,
+.font-size-btn:focus-visible,
+.view-toggle-btn:focus-visible,
+.part-row:focus-visible,
+.trainer-btn:focus-visible,
+.trainer-mini-btn:focus-visible,
+.holiday-spotlight:focus-visible,
+.flashcard-inner:focus-visible,
+.official-source-link:focus-visible,
+.holiday-search:focus-visible,
+.statute-search:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.holiday-card-trigger:focus-visible {
+    outline: none;
+}
+
+/* Режим високої контрастності (Forced Colors Mode) */
+@media (forced-colors: active) {
+    .top-nav-btn[aria-selected="true"],
+    .hb-nav-btn[aria-selected="true"] {
+        border: 2px solid Highlight;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .holiday-card-trigger:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
 }
 
 /* Мобільна адаптація (iPhone 13 Pro Max та інші смартфони) */
@@ -1969,10 +2086,9 @@ body {
         gap: 8px;
     }
 
-    .trainer-footer [data-trainer-action="prev"] { order: 1; }
-    .trainer-footer [data-trainer-action="next"] { order: 2; }
-    .trainer-footer [data-trainer-action="shuffle"] { order: 3; }
-    .trainer-footer [data-trainer-action="reset"] { order: 4; }
+    .trainer-footer [data-trainer-action="shuffle"] {
+        margin-left: 0;
+    }
 }
 
 @media (max-height: 700px) {
@@ -1992,5 +2108,35 @@ body {
 
     .days {
         font-size: 3.2rem;
+    }
+}
+
+/* Повага до системного налаштування зменшення руху (prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+    .orb-blue,
+    .orb-gold,
+    .orb-deep,
+    .logo-medallion,
+    .tab-panel,
+    .holiday-origin-panel {
+        animation: none !important;
+    }
+
+    .card-scene {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+        transition: none !important;
+    }
+
+    .flashcard-inner,
+    .holiday-spotlight,
+    .holiday-toggle-icon,
+    .progress-fill {
+        transition-duration: 0.01ms !important;
+    }
+
+    .holiday-spotlight:hover {
+        transform: none;
     }
 }

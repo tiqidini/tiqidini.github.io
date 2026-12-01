@@ -1,3 +1,13 @@
+const REDUCED_MOTION_QUERY = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : { matches: false, addEventListener() {} };
+
+const TAB_TITLES = {
+    counter: 'Героїчне протистояння',
+    holidays: 'Календар свят — Героїчне протистояння',
+    handbook: 'Довідник — Героїчне протистояння'
+};
+
 function animateValue(obj, start, end, duration) {
     let startTimestamp = null;
     const step = (timestamp) => {
@@ -79,7 +89,7 @@ function updateDays(animate = false) {
 
     const daysElement = document.querySelector('#message .days');
     if (daysElement) {
-        if (animate) {
+        if (animate && !REDUCED_MOTION_QUERY.matches) {
             animateValue(daysElement, 0, diffDays, 1000);
         } else {
             daysElement.textContent = diffDays;
@@ -120,30 +130,30 @@ function renderHolidaySpotlight(holidayData) {
         const extraText = today.length > 1 ? ` (+ ще ${today.length - 1})` : '';
         spotlight.classList.add('is-festive');
         spotlight.innerHTML = `
-            <div class="spotlight-top">
+            <span class="spotlight-top">
                 <span class="spotlight-kicker">✨ Сьогодні свято</span>
                 <span class="category-badge cat-${escapeHtml(primary.category)}">${escapeHtml(primary.categoryLabel)}</span>
-            </div>
-            <div class="spotlight-title">${escapeHtml(primary.title)}${escapeHtml(extraText)}</div>
-            <div class="spotlight-meta">
+            </span>
+            <span class="spotlight-title">${escapeHtml(primary.title)}${escapeHtml(extraText)}</span>
+            <span class="spotlight-meta">
                 <span>${escapeHtml(primary.description)}</span>
                 <span class="spotlight-action">Історія →</span>
-            </div>
+            </span>
         `;
     } else if (upcoming.length > 0) {
         const next = upcoming[0];
         const extraText = upcoming.length > 1 ? ` (+ ще ${upcoming.length - 1})` : '';
         spotlight.classList.remove('is-festive');
         spotlight.innerHTML = `
-            <div class="spotlight-top">
+            <span class="spotlight-top">
                 <span class="spotlight-kicker">Найближче свято</span>
                 <span class="spotlight-countdown">${escapeHtml(formatDaysUntil(next.daysUntil))}</span>
-            </div>
-            <div class="spotlight-title">${escapeHtml(next.title)}${escapeHtml(extraText)}</div>
-            <div class="spotlight-meta">
+            </span>
+            <span class="spotlight-title">${escapeHtml(next.title)}${escapeHtml(extraText)}</span>
+            <span class="spotlight-meta">
                 <span>${escapeHtml(formatUkrainianDate(next.date, false))} · ${escapeHtml(next.categoryLabel)}</span>
                 <span class="spotlight-action">Усі свята →</span>
-            </div>
+            </span>
         `;
     }
 }
@@ -176,30 +186,34 @@ function renderHolidaysList(holidayData, categoryFilter = 'all', searchQuery = '
     }
 
     if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">За вашим запитом свят не знайдено.</div>';
+        listEl.innerHTML = '<div class="empty-state" role="status">За вашим запитом свят не знайдено.</div>';
         return;
     }
 
     listEl.innerHTML = filtered.map(item => {
         const isToday = item.daysUntil === 0;
         const isExpanded = expandedIds.has(item.id);
+        const safeId = escapeHtml(item.id);
+        const panelId = `holiday-origin-${safeId}`;
         return `
             <article class="holiday-item ${isToday ? 'is-today' : ''} ${isExpanded ? 'is-expanded' : ''}"
-                data-holiday-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}">
-                <div class="holiday-item-top">
-                    <span class="holiday-date">${escapeHtml(formatUkrainianDate(item.date, false))}</span>
-                    <span class="category-badge cat-${escapeHtml(item.category)}">${escapeHtml(item.categoryLabel)}</span>
-                </div>
-                <div class="holiday-name">${escapeHtml(item.title)}</div>
-                <div class="holiday-item-meta">
-                    <span class="holiday-desc">${escapeHtml(item.description)}</span>
-                    <span class="holiday-until">${escapeHtml(formatDaysUntil(item.daysUntil))}</span>
-                </div>
-                <div class="holiday-toggle-row">
-                    <span class="holiday-toggle-label">${isExpanded ? 'Згорнути історію' : 'Походження та з якого року'}</span>
-                    <span class="holiday-toggle-icon" aria-hidden="true">▾</span>
-                </div>
-                <div class="holiday-origin-panel" ${isExpanded ? '' : 'hidden'}>
+                data-holiday-id="${safeId}">
+                <button type="button" class="holiday-card-trigger" aria-expanded="${isExpanded}" aria-controls="${panelId}">
+                    <span class="holiday-item-top">
+                        <span class="holiday-date">${escapeHtml(formatUkrainianDate(item.date, false))}</span>
+                        <span class="category-badge cat-${escapeHtml(item.category)}">${escapeHtml(item.categoryLabel)}</span>
+                    </span>
+                    <span class="holiday-name">${escapeHtml(item.title)}</span>
+                    <span class="holiday-item-meta">
+                        <span class="holiday-desc">${escapeHtml(item.description)}</span>
+                        <span class="holiday-until">${escapeHtml(formatDaysUntil(item.daysUntil))}</span>
+                    </span>
+                    <span class="holiday-toggle-row">
+                        <span class="holiday-toggle-label">${isExpanded ? 'Згорнути історію' : 'Походження та з якого року'}</span>
+                        <span class="holiday-toggle-icon" aria-hidden="true">▾</span>
+                    </span>
+                </button>
+                <div class="holiday-origin-panel" id="${panelId}" ${isExpanded ? '' : 'hidden'}>
                     <div class="origin-since">
                         <span class="origin-label">Відзначають із</span>
                         <span class="origin-since-val">${escapeHtml(item.since || 'Давня традиція')}</span>
@@ -271,17 +285,27 @@ class TiltEffect {
         this.handleMouseMove = this.handleMouseMove.bind(this);
         this.handleMouseLeave = this.handleMouseLeave.bind(this);
         this.handleDeviceOrientation = this.handleDeviceOrientation.bind(this);
+        this.handleMotionPreference = this.handleMotionPreference.bind(this);
 
         if (this.container) {
             this.container.addEventListener('mousemove', this.handleMouseMove);
             this.container.addEventListener('mouseleave', this.handleMouseLeave);
         }
         window.addEventListener('deviceorientation', this.handleDeviceOrientation);
+        if (typeof REDUCED_MOTION_QUERY.addEventListener === 'function') {
+            REDUCED_MOTION_QUERY.addEventListener('change', this.handleMotionPreference);
+        }
+    }
+
+    handleMotionPreference() {
+        if (REDUCED_MOTION_QUERY.matches) {
+            this.scene.style.transform = 'none';
+        }
     }
 
     setMode(mode) {
         this.mode = mode;
-        if (mode !== 'counter') {
+        if (mode !== 'counter' || REDUCED_MOTION_QUERY.matches) {
             this.scene.style.transform = 'rotateX(0deg) rotateY(0deg)';
         }
     }
@@ -296,7 +320,7 @@ class TiltEffect {
         this.scene.style.setProperty('--mouse-x', `${pctX}%`);
         this.scene.style.setProperty('--mouse-y', `${pctY}%`);
 
-        if (this.mode === 'handbook') {
+        if (this.mode === 'handbook' || REDUCED_MOTION_QUERY.matches) {
             this.scene.style.transform = 'rotateX(0deg) rotateY(0deg)';
             return;
         }
@@ -315,7 +339,7 @@ class TiltEffect {
     }
 
     handleDeviceOrientation(e) {
-        if (e.beta == null || e.gamma == null || this.mode !== 'counter') return;
+        if (REDUCED_MOTION_QUERY.matches || e.beta == null || e.gamma == null || this.mode !== 'counter') return;
         const rotateX = Math.min(Math.max(e.beta - 45, -9), 9);
         const rotateY = Math.min(Math.max(e.gamma, -9), 9);
         this.scene.style.transform = `rotateX(${-rotateX}deg) rotateY(${rotateY}deg)`;
@@ -330,16 +354,25 @@ class ParticleSystem {
         this.ctx = this.canvas.getContext('2d');
         this.festiveMode = festiveMode;
         this.particles = [];
+        this.rafId = null;
         this.resize();
 
         window.addEventListener('resize', () => this.resize());
-        this.animate();
+        document.addEventListener('visibilitychange', () => this.syncPlayback());
+        if (typeof REDUCED_MOTION_QUERY.addEventListener === 'function') {
+            REDUCED_MOTION_QUERY.addEventListener('change', () => this.syncPlayback());
+        }
+
+        this.syncPlayback();
     }
 
     setFestiveMode(enabled) {
         if (this.festiveMode !== enabled) {
             this.festiveMode = enabled;
             this.initParticles();
+            if (REDUCED_MOTION_QUERY.matches) {
+                this.drawFrame(false);
+            }
         }
     }
 
@@ -347,6 +380,9 @@ class ParticleSystem {
         this.canvas.width = window.innerWidth;
         this.canvas.height = window.innerHeight;
         this.initParticles();
+        if (REDUCED_MOTION_QUERY.matches) {
+            this.drawFrame(false);
+        }
     }
 
     initParticles() {
@@ -369,20 +405,22 @@ class ParticleSystem {
         }
     }
 
-    animate() {
+    drawFrame(stepParticles = true) {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         for (const p of this.particles) {
-            p.x += p.speedX;
-            p.y += p.speedY;
-            p.twinklePhase += 0.03;
+            if (stepParticles) {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.twinklePhase += 0.03;
 
-            if (p.x < -10) p.x = this.canvas.width + 10;
-            if (p.x > this.canvas.width + 10) p.x = -10;
-            if (p.y < -10) p.y = this.canvas.height + 10;
-            if (p.y > this.canvas.height + 10) p.y = -10;
+                if (p.x < -10) p.x = this.canvas.width + 10;
+                if (p.x > this.canvas.width + 10) p.x = -10;
+                if (p.y < -10) p.y = this.canvas.height + 10;
+                if (p.y > this.canvas.height + 10) p.y = -10;
+            }
 
-            const pulse = 0.75 + Math.sin(p.twinklePhase) * 0.25;
+            const pulse = stepParticles ? 0.75 + Math.sin(p.twinklePhase) * 0.25 : 0.85;
             const alpha = Math.min(1, p.opacity * pulse);
 
             if (p.isGold) {
@@ -404,7 +442,37 @@ class ParticleSystem {
         }
 
         this.ctx.shadowBlur = 0;
-        requestAnimationFrame(() => this.animate());
+    }
+
+    stop() {
+        if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+    }
+
+    syncPlayback() {
+        if (document.hidden || REDUCED_MOTION_QUERY.matches) {
+            this.stop();
+            if (!document.hidden) {
+                // Спокійний статичний зоряний кадр при prefers-reduced-motion: reduce
+                this.drawFrame(false);
+            }
+            return;
+        }
+
+        if (this.rafId === null) {
+            this.animate();
+        }
+    }
+
+    animate() {
+        if (document.hidden || REDUCED_MOTION_QUERY.matches) {
+            this.rafId = null;
+            return;
+        }
+        this.drawFrame(true);
+        this.rafId = requestAnimationFrame(() => this.animate());
     }
 }
 
@@ -431,14 +499,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const tilt = cardScene ? new TiltEffect(cardScene) : null;
     const particles = new ParticleSystem('particles', isFestiveToday);
 
-    const tabButtons = document.querySelectorAll('.top-nav-btn[data-tab]');
+    const topNav = document.querySelector('.top-nav');
+    const tabButtons = Array.from(document.querySelectorAll('.top-nav-btn[data-tab]'));
     const tabPanels = document.querySelectorAll('.tab-panel[data-panel]');
 
-    const setActiveTab = (tabName) => {
+    const setActiveTab = (tabName, options = {}) => {
+        const { focusTab = false } = options;
+        let activeButton = null;
+
         tabButtons.forEach(btn => {
             const active = btn.dataset.tab === tabName;
             btn.classList.toggle('is-active', active);
             btn.setAttribute('aria-selected', String(active));
+            btn.tabIndex = active ? 0 : -1;
+            if (active) activeButton = btn;
         });
 
         tabPanels.forEach(panel => {
@@ -447,12 +521,17 @@ document.addEventListener('DOMContentLoaded', () => {
             panel.hidden = !active;
         });
 
+        document.title = TAB_TITLES[tabName] || TAB_TITLES.counter;
+
         if (cardScene) {
             cardScene.classList.toggle('is-expanded', tabName === 'handbook');
             cardScene.classList.toggle('is-holidays-expanded', tabName === 'holidays');
         }
         if (tilt) {
             tilt.setMode(tabName);
+        }
+        if (focusTab && activeButton) {
+            activeButton.focus();
         }
     };
 
@@ -462,19 +541,47 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    if (topNav) {
+        topNav.addEventListener('keydown', (e) => {
+            const currentIndex = tabButtons.indexOf(document.activeElement);
+            if (currentIndex === -1) return;
+
+            let nextIndex = null;
+            if (e.key === 'ArrowRight') {
+                nextIndex = (currentIndex + 1) % tabButtons.length;
+            } else if (e.key === 'ArrowLeft') {
+                nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+            } else if (e.key === 'Home') {
+                nextIndex = 0;
+            } else if (e.key === 'End') {
+                nextIndex = tabButtons.length - 1;
+            }
+
+            if (nextIndex !== null) {
+                e.preventDefault();
+                setActiveTab(tabButtons[nextIndex].dataset.tab, { focusTab: true });
+            }
+        });
+    }
+
     const filtersContainer = document.getElementById('holiday-filters');
     const holidaySearchInput = document.getElementById('holiday-search');
     const holidaysListEl = document.getElementById('holidays-list');
+
+    const syncFilterButtons = (selectedCategory) => {
+        if (!filtersContainer) return;
+        filtersContainer.querySelectorAll('.filter-chip').forEach(chip => {
+            const active = chip.dataset.category === selectedCategory;
+            chip.classList.toggle('is-active', active);
+            chip.setAttribute('aria-pressed', String(active));
+        });
+    };
 
     const openHolidaysFromSpotlight = () => {
         currentCategory = 'all';
         currentSearch = '';
         if (holidaySearchInput) holidaySearchInput.value = '';
-        if (filtersContainer) {
-            filtersContainer.querySelectorAll('.filter-chip').forEach(c => {
-                c.classList.toggle('is-active', c.dataset.category === 'all');
-            });
-        }
+        syncFilterButtons('all');
         if (holidayData) {
             const focusItems = holidayData.today.length > 0 ? holidayData.today : holidayData.upcoming;
             if (focusItems.length > 0) {
@@ -491,12 +598,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const spotlight = document.getElementById('holiday-spotlight');
     if (spotlight) {
         spotlight.addEventListener('click', openHolidaysFromSpotlight);
-        spotlight.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openHolidaysFromSpotlight();
-            }
-        });
     }
 
     if (filtersContainer) {
@@ -504,9 +605,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const chip = e.target.closest('.filter-chip');
             if (!chip) return;
 
-            filtersContainer.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('is-active'));
-            chip.classList.add('is-active');
             currentCategory = chip.dataset.category || 'all';
+            syncFilterButtons(currentCategory);
             renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
             if (holidaysListEl) holidaysListEl.scrollTop = 0;
         });
@@ -519,7 +619,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const toggleHolidayCard = (card) => {
+    const toggleHolidayCard = (triggerBtn) => {
+        const card = triggerBtn ? triggerBtn.closest('.holiday-item[data-holiday-id]') : null;
         if (!card) return;
         const id = card.dataset.holidayId;
         if (!id) return;
@@ -532,7 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         card.classList.toggle('is-expanded', willExpand);
-        card.setAttribute('aria-expanded', String(willExpand));
+        triggerBtn.setAttribute('aria-expanded', String(willExpand));
         const panel = card.querySelector('.holiday-origin-panel');
         if (panel) panel.hidden = !willExpand;
         const label = card.querySelector('.holiday-toggle-label');
@@ -541,17 +642,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (holidaysListEl) {
         holidaysListEl.addEventListener('click', (e) => {
-            const card = e.target.closest('.holiday-item[data-holiday-id]');
-            if (card) toggleHolidayCard(card);
-        });
-        holidaysListEl.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                const card = e.target.closest('.holiday-item[data-holiday-id]');
-                if (card) {
-                    e.preventDefault();
-                    toggleHolidayCard(card);
-                }
-            }
+            const trigger = e.target.closest('.holiday-card-trigger');
+            if (trigger) toggleHolidayCard(trigger);
         });
     }
 
