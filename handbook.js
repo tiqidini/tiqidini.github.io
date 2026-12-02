@@ -76,15 +76,17 @@
             ? window.matchMedia('(prefers-reduced-motion: reduce)')
             : { matches: false };
 
-        const HB_SECTIONS = ['weapons', 'statute', 'trainer'];
+        const HB_SECTIONS = ['weapons', 'statute', 'leadership', 'trainer'];
 
         const state = {
-            section: 'weapons', // 'weapons' | 'statute' | 'trainer'
+            section: 'weapons', // 'weapons' | 'statute' | 'leadership' | 'trainer'
             weaponId: 'pm',     // 'pm' | 'aks74u'
             activePartId: 'pm-frame',
             statuteId: 'weaponsUse', // 'weaponsUse' | 'dutyPart' | 'dutyAssistant' | 'dutyKpp'
-            statuteMode: 'summary',  // 'summary' | 'articles'
+            statuteMode: 'articles', // 'articles' | 'summary'
             statuteQuery: '',
+            leadershipGroup: 'all',  // 'all' | 'state' | 'command' | 'branches' | 'forces'
+            leadershipQuery: '',
             trainerTopic: 'all',     // 'all' | 'weapons' | 'weapon_law' | 'duty'
             trainerDeck: [],
             trainerIndex: 0,
@@ -307,11 +309,11 @@
 
                 <div class="statute-controls">
                     <div class="view-toggle" role="group" aria-label="Формат читання">
-                        <button type="button" class="view-toggle-btn ${state.statuteMode === 'summary' ? 'is-active' : ''}" data-statute-mode="summary" aria-pressed="${state.statuteMode === 'summary'}">
-                            Швидкий конспект
-                        </button>
                         <button type="button" class="view-toggle-btn ${state.statuteMode === 'articles' ? 'is-active' : ''}" data-statute-mode="articles" aria-pressed="${state.statuteMode === 'articles'}">
                             Постатейно
+                        </button>
+                        <button type="button" class="view-toggle-btn ${state.statuteMode === 'summary' ? 'is-active' : ''}" data-statute-mode="summary" aria-pressed="${state.statuteMode === 'summary'}">
+                            Швидкий конспект
                         </button>
                     </div>
                     <search class="statute-search-wrap">
@@ -330,6 +332,143 @@
                 <a class="official-source-link" href="${data.STATUTE_URL}" target="_blank" rel="noopener noreferrer">
                     Офіційний текст Закону № 548-XIV (Верховна Рада України) ↗
                 </a>
+            `;
+        }
+
+        function buildLeadershipCardsHtml(q) {
+            const leadership = data.LEADERSHIP;
+            if (!leadership || !Array.isArray(leadership.groups)) return '';
+
+            const groups = leadership.groups.filter(g =>
+                state.leadershipGroup === 'all' || g.id === state.leadershipGroup
+            );
+
+            const renderedGroups = groups.map(group => {
+                const matchedItems = group.items.filter(item => {
+                    if (!q) return true;
+                    const deputiesText = Array.isArray(item.deputies)
+                        ? item.deputies.map(d => `${d.name} ${d.rank || ''} ${d.role || ''}`).join(' ')
+                        : '';
+                    const haystack = [
+                        group.title,
+                        item.badge,
+                        item.role,
+                        item.name,
+                        item.rank || '',
+                        item.since || '',
+                        deputiesText,
+                        item.deputiesNote || ''
+                    ].join(' ');
+                    return matchesQuery(haystack, q);
+                });
+
+                if (matchedItems.length === 0) return '';
+
+                const cardsHtml = matchedItems.map(item => {
+                    const hasDeputies = Array.isArray(item.deputies) && item.deputies.length > 0;
+                    const deputiesHtml = hasDeputies ? `
+                        <div class="deputies-box">
+                            <div class="deputies-title">${escapeHtml(item.deputiesTitle || 'Заступники')}</div>
+                            <ul class="deputies-list" role="list">
+                                ${item.deputies.map(dep => `
+                                    <li class="deputy-row">
+                                        <div class="deputy-head">
+                                            <span class="deputy-name">${escapeHtml(dep.name)}</span>
+                                            ${dep.rank ? `<span class="deputy-rank">${escapeHtml(dep.rank)}</span>` : ''}
+                                        </div>
+                                        <span class="deputy-role">${escapeHtml(dep.role)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                            ${item.deputiesNote ? `<p class="deputies-note">${escapeHtml(item.deputiesNote)}</p>` : ''}
+                        </div>
+                    ` : (item.deputiesNote ? `
+                        <div class="deputies-box deputies-box-note">
+                            <p class="deputies-note">${escapeHtml(item.deputiesNote)}</p>
+                        </div>
+                    ` : '');
+
+                    return `
+                        <article class="leader-card tone-${item.tone || 'blue'}">
+                            <div class="leader-top">
+                                <span class="study-badge">${escapeHtml(item.badge)}</span>
+                                ${item.rank ? `<span class="leader-rank">${escapeHtml(item.rank)}</span>` : ''}
+                            </div>
+                            <div class="leader-main">
+                                <div class="leader-role">${escapeHtml(item.role)}</div>
+                                <h5 class="leader-name ${item.isUnannounced ? 'is-muted' : ''}">${escapeHtml(item.name)}</h5>
+                                ${item.since ? `<p class="leader-since">${escapeHtml(item.since)}</p>` : ''}
+                            </div>
+                            ${deputiesHtml}
+                        </article>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="leadership-group" aria-label="${escapeHtml(group.title)}">
+                        <h4 class="leadership-group-title">${escapeHtml(group.title)}</h4>
+                        <div class="leadership-group-cards">
+                            ${cardsHtml}
+                        </div>
+                    </section>
+                `;
+            }).filter(Boolean).join('');
+
+            return renderedGroups || '<div class="empty-state" role="status">За вашим запитом у розділі «Керівництво» нічого не знайдено.</div>';
+        }
+
+        function renderLeadershipSection() {
+            const leadership = data.LEADERSHIP;
+            if (!leadership) return '';
+            const q = state.leadershipQuery.trim();
+
+            const filterButtons = [
+                `<button type="button" class="hb-pill ${state.leadershipGroup === 'all' ? 'is-active' : ''}" data-leadership-group="all" aria-pressed="${state.leadershipGroup === 'all'}">Усі</button>`,
+                ...leadership.groups.map(g => `
+                    <button type="button" class="hb-pill ${state.leadershipGroup === g.id ? 'is-active' : ''}" data-leadership-group="${g.id}" aria-pressed="${state.leadershipGroup === g.id}">
+                        ${escapeHtml(g.shortTitle)}
+                    </button>
+                `)
+            ].join('');
+
+            const sourcesHtml = Array.isArray(leadership.sources) && leadership.sources.length > 0 ? `
+                <div class="leadership-sources">
+                    <div class="leadership-sources-title">Офіційні відкриті джерела</div>
+                    <div class="leadership-sources-grid">
+                        ${leadership.sources.map(src => `
+                            <a class="official-source-link leadership-source-link" href="${src.url}" target="_blank" rel="noopener noreferrer">
+                                ${escapeHtml(src.label)} ↗
+                            </a>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="hb-subbar hb-subbar-scroll" role="group" aria-label="Категорії керівництва">
+                    ${filterButtons}
+                </div>
+
+                ${renderFontSizeBar()}
+
+                <div class="statute-header">
+                    <h3 class="weapon-title">Керівництво держави та ЗСУ</h3>
+                    <p class="weapon-subtitle">Відкриті офіційні відомості · станом на ${escapeHtml(leadership.updatedAt)}</p>
+                </div>
+
+                <search class="statute-search-wrap leadership-search-wrap">
+                    <label for="leadership-search" class="sr-only">Пошук за прізвищем, посадою, званням або командуванням</label>
+                    <input type="search" id="leadership-search" class="statute-search"
+                        placeholder="Пошук за прізвищем, посадою, званням..." value="${escapeHtml(state.leadershipQuery)}" autocomplete="off">
+                </search>
+
+                <p class="leadership-notice">${escapeHtml(leadership.disclaimer)}</p>
+
+                <div class="statute-cards-stack" id="leadership-cards-stack">
+                    ${buildLeadershipCardsHtml(q)}
+                </div>
+
+                ${sourcesHtml}
             `;
         }
 
@@ -421,6 +560,8 @@
                 bodyHtml = renderWeaponsSection();
             } else if (state.section === 'statute') {
                 bodyHtml = renderStatuteSection();
+            } else if (state.section === 'leadership') {
+                bodyHtml = renderLeadershipSection();
             } else {
                 bodyHtml = renderTrainerSection();
             }
@@ -436,6 +577,11 @@
                         data-hb-section="statute" role="tab" aria-selected="${state.section === 'statute'}"
                         aria-controls="hb-scroll" tabindex="${state.section === 'statute' ? '0' : '-1'}">
                         Статут ЗСУ
+                    </button>
+                    <button type="button" class="hb-nav-btn ${state.section === 'leadership' ? 'is-active' : ''}" id="hb-tab-leadership"
+                        data-hb-section="leadership" role="tab" aria-selected="${state.section === 'leadership'}"
+                        aria-controls="hb-scroll" tabindex="${state.section === 'leadership' ? '0' : '-1'}">
+                        Керівництво
                     </button>
                     <button type="button" class="hb-nav-btn ${state.section === 'trainer' ? 'is-active' : ''}" id="hb-tab-trainer"
                         data-hb-section="trainer" role="tab" aria-selected="${state.section === 'trainer'}"
@@ -539,6 +685,13 @@
                 return;
             }
 
+            const leadershipGroupBtn = e.target.closest('[data-leadership-group]');
+            if (leadershipGroupBtn) {
+                state.leadershipGroup = leadershipGroupBtn.dataset.leadershipGroup;
+                render();
+                return;
+            }
+
             const topicBtn = e.target.closest('[data-topic]');
             if (topicBtn) {
                 state.trainerTopic = topicBtn.dataset.topic;
@@ -602,6 +755,11 @@
                 const stackEl = document.getElementById('statute-cards-stack');
                 if (flowWrap) flowWrap.innerHTML = buildStatuteFlowHtml(st, q);
                 if (stackEl) stackEl.innerHTML = buildStatuteCardsHtml(st, q);
+            } else if (e.target && e.target.id === 'leadership-search') {
+                state.leadershipQuery = e.target.value;
+                const q = state.leadershipQuery.trim();
+                const stackEl = document.getElementById('leadership-cards-stack');
+                if (stackEl) stackEl.innerHTML = buildLeadershipCardsHtml(q);
             }
         });
 

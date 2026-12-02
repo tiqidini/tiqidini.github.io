@@ -879,7 +879,7 @@ body {
 }
 
 /* =========================================================
-   ВКЛАДКА 3: ДОВІДНИК (ЗБРОЯ · СТАТУТ ЗСУ · ТРЕНАЖЕР)
+   ВКЛАДКА 3: ДОВІДНИК (ЗБРОЯ · СТАТУТ ЗСУ · КЕРІВНИЦТВО · ТРЕНАЖЕР)
    ========================================================= */
 .handbook-root {
     flex: 1;
@@ -892,7 +892,7 @@ body {
 
 .hb-nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
     flex-shrink: 0;
 }
@@ -903,10 +903,10 @@ body {
     background: rgba(255, 255, 255, 0.045);
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    padding: 9px 10px;
+    padding: 9px 6px;
     border-radius: 14px;
     cursor: pointer;
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
@@ -1776,6 +1776,237 @@ body {
     color: var(--text-muted);
 }
 
+/* Розділ Керівництво держави та ЗСУ */
+.leadership-search-wrap {
+    width: 100%;
+}
+
+.leadership-notice {
+    margin: 0;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: rgba(0, 87, 183, 0.14);
+    border: 1px solid rgba(110, 178, 255, 0.26);
+    border-left: 3px solid var(--ua-gold);
+    font-size: calc(0.83rem * var(--read-scale, 1));
+    line-height: 1.54;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+}
+
+.leadership-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.leadership-group-title {
+    margin: 6px 2px 0;
+    font-family: var(--font-heading);
+    font-size: calc(0.86rem * var(--read-scale, 1));
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #93c8ff;
+}
+
+.leadership-group-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.leader-card {
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.048);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 210px;
+}
+
+.leader-card.tone-gold {
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.11), rgba(255, 255, 255, 0.03));
+    border-color: rgba(255, 215, 0, 0.34);
+}
+
+.leader-card.tone-amber {
+    background: linear-gradient(145deg, rgba(255, 168, 76, 0.1), rgba(255, 255, 255, 0.03));
+    border-color: rgba(255, 168, 76, 0.34);
+}
+
+.leader-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.leader-rank {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0, 87, 183, 0.3);
+    border: 1px solid rgba(110, 178, 255, 0.34);
+    color: #cde6ff;
+}
+
+.leader-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.leader-role {
+    font-size: calc(0.84rem * var(--read-scale, 1));
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.leader-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: calc(1.08rem * var(--read-scale, 1));
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.leader-name.is-muted {
+    color: #ffc580;
+    font-weight: 700;
+}
+
+.leader-since {
+    margin: 0;
+    font-size: calc(0.81rem * var(--read-scale, 1));
+    line-height: 1.48;
+    color: var(--text-muted);
+    text-wrap: pretty;
+}
+
+.deputies-box {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(6, 17, 33, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.deputies-box-note {
+    padding: 10px 13px;
+}
+
+.deputies-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ua-gold);
+}
+
+.deputies-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.deputy-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.deputy-row:first-child {
+    padding-top: 2px;
+}
+
+.deputy-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.deputy-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.deputy-name {
+    font-family: var(--font-heading);
+    font-size: calc(0.92rem * var(--read-scale, 1));
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+
+.deputy-rank {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #9ed0ff;
+}
+
+.deputy-role {
+    font-size: calc(0.84rem * var(--read-scale, 1));
+    line-height: 1.48;
+    color: var(--text-reading);
+    text-wrap: pretty;
+}
+
+.deputies-note {
+    margin: 0;
+    font-size: calc(0.8rem * var(--read-scale, 1));
+    line-height: 1.48;
+    color: var(--text-muted);
+    font-style: italic;
+    text-wrap: pretty;
+}
+
+.leadership-sources {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.leadership-sources-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding-left: 2px;
+}
+
+.leadership-sources-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+}
+
+.leadership-source-link {
+    margin-top: 0;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+}
+
 /* Тренажер (Флеш-картки) */
 .trainer-progress {
     display: flex;
@@ -2062,9 +2293,23 @@ body {
         grid-template-columns: 1fr;
     }
 
+    .hb-nav {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hb-nav-btn {
+        font-size: 0.84rem;
+        padding: 9px 10px;
+    }
+
     .study-card,
-    .article-card {
+    .article-card,
+    .leader-card {
         padding: 15px 15px;
+    }
+
+    .leadership-sources-grid {
+        grid-template-columns: 1fr;
     }
 
     /* 16px запобігає автоматичному масштабуванню в iOS Safari при фокусі */
