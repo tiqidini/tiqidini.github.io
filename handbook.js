@@ -335,6 +335,36 @@
             `;
         }
 
+        function getLeaderInitials(name, isUnannounced = false) {
+            if (isUnannounced) return '—';
+            const cleaned = String(name || '')
+                .replace(/\([^)]*\)/g, '')
+                .replace(/[«»"']/g, '')
+                .trim();
+            const parts = cleaned.split(/\s+/).filter(Boolean);
+            if (parts.length === 0) return 'ЗС';
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function renderLeaderAvatar(photo, name, variant, isUnannounced = false) {
+            const px = variant === 'sm' ? 42 : 68;
+            if (photo) {
+                return `
+                    <div class="leader-avatar is-${variant}">
+                        <img src="${escapeHtml(photo)}" alt="${escapeHtml(name)}"
+                            width="${px}" height="${px}" loading="lazy" decoding="async" class="leader-avatar-img">
+                    </div>
+                `;
+            }
+            const initials = getLeaderInitials(name, isUnannounced);
+            return `
+                <div class="leader-avatar is-${variant} is-monogram ${isUnannounced ? 'is-muted' : ''}" aria-hidden="true">
+                    <span>${escapeHtml(initials)}</span>
+                </div>
+            `;
+        }
+
         function buildLeadershipCardsHtml(q) {
             const leadership = data.LEADERSHIP;
             if (!leadership || !Array.isArray(leadership.groups)) return '';
@@ -372,11 +402,14 @@
                             <ul class="deputies-list" role="list">
                                 ${item.deputies.map(dep => `
                                     <li class="deputy-row">
-                                        <div class="deputy-head">
-                                            <span class="deputy-name">${escapeHtml(dep.name)}</span>
-                                            ${dep.rank ? `<span class="deputy-rank">${escapeHtml(dep.rank)}</span>` : ''}
+                                        ${renderLeaderAvatar(dep.photo, dep.name, 'sm', false)}
+                                        <div class="deputy-info">
+                                            <div class="deputy-head">
+                                                <span class="deputy-name">${escapeHtml(dep.name)}</span>
+                                                ${dep.rank ? `<span class="deputy-rank">${escapeHtml(dep.rank)}</span>` : ''}
+                                            </div>
+                                            <span class="deputy-role">${escapeHtml(dep.role)}</span>
                                         </div>
-                                        <span class="deputy-role">${escapeHtml(dep.role)}</span>
                                     </li>
                                 `).join('')}
                             </ul>
@@ -394,10 +427,13 @@
                                 <span class="study-badge">${escapeHtml(item.badge)}</span>
                                 ${item.rank ? `<span class="leader-rank">${escapeHtml(item.rank)}</span>` : ''}
                             </div>
-                            <div class="leader-main">
-                                <div class="leader-role">${escapeHtml(item.role)}</div>
-                                <h5 class="leader-name ${item.isUnannounced ? 'is-muted' : ''}">${escapeHtml(item.name)}</h5>
-                                ${item.since ? `<p class="leader-since">${escapeHtml(item.since)}</p>` : ''}
+                            <div class="leader-profile">
+                                ${renderLeaderAvatar(item.photo, item.name, 'lg', Boolean(item.isUnannounced))}
+                                <div class="leader-main">
+                                    <div class="leader-role">${escapeHtml(item.role)}</div>
+                                    <h5 class="leader-name ${item.isUnannounced ? 'is-muted' : ''}">${escapeHtml(item.name)}</h5>
+                                    ${item.since ? `<p class="leader-since">${escapeHtml(item.since)}</p>` : ''}
+                                </div>
                             </div>
                             ${deputiesHtml}
                         </article>

@@ -1858,7 +1858,74 @@ body {
     color: #cde6ff;
 }
 
+.leader-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.leader-avatar {
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba(16, 46, 94, 0.9), rgba(8, 22, 48, 0.95));
+    border: 1.5px solid rgba(140, 196, 255, 0.34);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+}
+
+.leader-card.tone-gold .leader-avatar.is-lg {
+    border-color: rgba(255, 215, 0, 0.5);
+}
+
+.leader-avatar.is-lg {
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+}
+
+.leader-avatar.is-sm {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border-width: 1px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+
+.leader-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+.leader-avatar.is-monogram {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #cbe3ff;
+    background: linear-gradient(145deg, rgba(0, 87, 183, 0.44), rgba(10, 28, 62, 0.9));
+}
+
+.leader-avatar.is-lg.is-monogram {
+    font-size: 1.12rem;
+}
+
+.leader-avatar.is-sm.is-monogram {
+    font-size: 0.8rem;
+}
+
+.leader-avatar.is-monogram.is-muted {
+    color: #ffc580;
+    border-color: rgba(255, 168, 76, 0.38);
+    background: linear-gradient(145deg, rgba(255, 168, 76, 0.18), rgba(14, 24, 48, 0.9));
+}
+
 .leader-main {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1926,10 +1993,18 @@ body {
 
 .deputy-row {
     display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.deputy-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .deputy-row:first-child {
@@ -2306,6 +2381,22 @@ body {
     .article-card,
     .leader-card {
         padding: 15px 15px;
+    }
+
+    .leader-profile {
+        gap: 12px;
+    }
+
+    .leader-avatar.is-lg {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+    }
+
+    .leader-avatar.is-sm {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
     }
 
     .leadership-sources-grid {
