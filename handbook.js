@@ -9,6 +9,20 @@
             .replace(/"/g, '&quot;');
     }
 
+    const MARKER_RE = /(?:==|\[\[|\]\]|\{\{|\}\}|\+\+)/;
+
+    function stripHighlightMarkup(str) {
+        return String(str || '').replace(/==|\[\[|\]\]|\{\{|\}\}|\+\+/g, '');
+    }
+
+    function formatRichText(str) {
+        return escapeHtml(str)
+            .replace(/==([\s\S]+?)==/g, '<mark class="hl-def">$1</mark>')
+            .replace(/\[\[([\s\S]+?)\]\]/g, '<span class="hl-key">$1</span>')
+            .replace(/\{\{([\s\S]+?)\}\}/g, '<strong class="hl-warn">$1</strong>')
+            .replace(/\+\+([\s\S]+?)\+\+/g, '<span class="hl-ok">$1</span>');
+    }
+
     const FONT_SCALES = {
         sm: 0.92,
         md: 1,
@@ -26,25 +40,30 @@
     }
 
     function formatLeadText(text) {
+        const raw = String(text);
+        if (/^(?:==|\[\[|\{\{|\+\+)/.test(raw)) {
+            return formatRichText(raw);
+        }
+
         // 1. Заголовок перед двокрапкою (без розриву речень чи тире/лапок до двокрапки)
-        const colonMatch = text.match(/^([^;«»—]{3,66}):\s+(.+)$/);
-        if (colonMatch && hasBalancedParens(colonMatch[1]) && !/\.\s+[А-ЯІЇЄҐA-Z]/.test(colonMatch[1])) {
-            return `<strong class="point-lead">${escapeHtml(colonMatch[1])}:</strong> ${escapeHtml(colonMatch[2])}`;
+        const colonMatch = raw.match(/^([^;«»—]{3,66}):\s+(.+)$/);
+        if (colonMatch && !MARKER_RE.test(colonMatch[1]) && hasBalancedParens(colonMatch[1]) && !/\.\s+[А-ЯІЇЄҐA-Z]/.test(colonMatch[1])) {
+            return `<strong class="point-lead">${escapeHtml(colonMatch[1])}:</strong> ${formatRichText(colonMatch[2])}`;
         }
 
         // 2. Стрілка (наприклад, ст. 302: Офіцер → ...)
-        const arrowMatch = text.match(/^([^.;:«»—]{3,54})\s+→\s+(.+)$/);
-        if (arrowMatch && hasBalancedParens(arrowMatch[1])) {
-            return `<strong class="point-lead">${escapeHtml(arrowMatch[1])}</strong> <span class="point-arrow" aria-hidden="true">→</span> ${escapeHtml(arrowMatch[2])}`;
+        const arrowMatch = raw.match(/^([^.;:«»—]{3,54})\s+→\s+(.+)$/);
+        if (arrowMatch && !MARKER_RE.test(arrowMatch[1]) && hasBalancedParens(arrowMatch[1])) {
+            return `<strong class="point-lead">${escapeHtml(arrowMatch[1])}</strong> <span class="point-arrow" aria-hidden="true">→</span> ${formatRichText(arrowMatch[2])}`;
         }
 
         // 3. Ключова умова перед довгим тире (наприклад, «При сигналі тривоги — ...»)
-        const dashMatch = text.match(/^([^.;:«»]{3,58})\s+—\s+(.+)$/);
-        if (dashMatch && hasBalancedParens(dashMatch[1])) {
-            return `<strong class="point-lead">${escapeHtml(dashMatch[1])}</strong> — ${escapeHtml(dashMatch[2])}`;
+        const dashMatch = raw.match(/^([^.;:«»]{3,58})\s+—\s+(.+)$/);
+        if (dashMatch && !MARKER_RE.test(dashMatch[1]) && hasBalancedParens(dashMatch[1])) {
+            return `<strong class="point-lead">${escapeHtml(dashMatch[1])}</strong> — ${formatRichText(dashMatch[2])}`;
         }
 
-        return escapeHtml(text);
+        return formatRichText(raw);
     }
 
     function renderReadableList(items, options = {}) {
@@ -56,10 +75,10 @@
             const str = String(raw);
             const numMatch = str.match(/^(\d+)\)\s+(.+)$/);
             if (numMatch) {
-                const bodyHtml = highlightLeads ? formatLeadText(numMatch[2]) : escapeHtml(numMatch[2]);
+                const bodyHtml = highlightLeads ? formatLeadText(numMatch[2]) : formatRichText(numMatch[2]);
                 return `<li class="read-item is-numbered"><span class="read-item-num">${escapeHtml(numMatch[1])}</span><span class="read-item-text">${bodyHtml}</span></li>`;
             }
-            const bodyHtml = highlightLeads ? formatLeadText(str) : escapeHtml(str);
+            const bodyHtml = highlightLeads ? formatLeadText(str) : formatRichText(str);
             return `<li class="read-item"><span class="read-item-dot" aria-hidden="true"></span><span class="read-item-text">${bodyHtml}</span></li>`;
         }).join('');
 
@@ -82,12 +101,14 @@
             section: 'weapons', // 'weapons' | 'statute' | 'leadership' | 'trainer'
             weaponId: 'pm',     // 'pm' | 'aks74u'
             activePartId: 'pm-frame',
-            statuteId: 'weaponsUse', // 'weaponsUse' | 'dutyPart' | 'dutyAssistant' | 'dutyKpp'
+            statuteId: 'weaponsUse', // 'weaponsUse' | 'discipline' | 'dutyPart' | 'dutyAssistant' | 'dutyKpp'
             statuteMode: 'articles', // 'articles' | 'summary'
             statuteQuery: '',
             leadershipGroup: 'all',  // 'all' | 'state' | 'command' | 'branches' | 'forces'
             leadershipQuery: '',
-            trainerTopic: 'all',     // 'all' | 'weapons' | 'weapon_law' | 'duty'
+            visiblePhotos: [],
+            activePhotoIndex: -1,
+            trainerTopic: 'all',     // 'all' | 'weapons' | 'weapon_law' | 'discipline' | 'duty'
             trainerDeck: [],
             trainerIndex: 0,
             trainerFlipped: false,
@@ -201,11 +222,11 @@
                             <h4 class="inspector-name">${escapeHtml(activePart.name)}</h4>
                         </div>
                     </div>
-                    <p class="inspector-purpose">${escapeHtml(activePart.purpose)}</p>
+                    <p class="inspector-purpose">${formatRichText(activePart.purpose)}</p>
                     <div class="inspector-details-title">Склад і деталі вузла:</div>
                     ${renderReadableList(activePart.details, { className: 'inspector-details', highlightLeads: false })}
                     <div class="inspector-tip">
-                        <span class="tip-label">Запам’ятати:</span> ${escapeHtml(activePart.tip)}
+                        <span class="tip-label">Запам’ятати:</span> ${formatRichText(activePart.tip)}
                     </div>
                 </div>
 
@@ -224,7 +245,7 @@
 
         function matchesQuery(text, q) {
             if (!q) return true;
-            return text.toLowerCase().includes(q.toLowerCase());
+            return stripHighlightMarkup(text).toLowerCase().includes(q.toLowerCase());
         }
 
         function buildStatuteFlowHtml(st, q) {
@@ -236,7 +257,7 @@
                             <span class="flow-step-num">${escapeHtml(fs.step)}</span>
                             <div class="flow-body">
                                 <div class="flow-title">${escapeHtml(fs.title)}</div>
-                                <div class="flow-text">${escapeHtml(fs.text)}</div>
+                                <div class="flow-text">${formatRichText(fs.text)}</div>
                             </div>
                         </div>
                     `).join('')}
@@ -264,7 +285,7 @@
                 matchesQuery(art.num + ' ' + art.tag + ' ' + art.points.join(' '), q)
             );
             return articles.length > 0 ? articles.map(art => `
-                <article class="article-card">
+                <article class="article-card${art.tone ? ` tone-${art.tone}` : ''}">
                     <div class="article-head">
                         <span class="article-num">${escapeHtml(art.num)}</span>
                         <span class="article-tag">${escapeHtml(art.tag)}</span>
@@ -277,6 +298,8 @@
         function renderStatuteSection() {
             const st = data.STATUTES[state.statuteId];
             const q = state.statuteQuery.trim();
+            const sourceUrl = st.sourceUrl || data.STATUTE_URL;
+            const sourceLabel = st.sourceLabel || 'Офіційний текст Закону № 548-XIV (Верховна Рада України)';
 
             const topicButtons = Object.values(data.STATUTES).map(item => `
                 <button type="button" class="hb-pill ${item.id === state.statuteId ? 'is-active' : ''}" data-statute="${item.id}" aria-pressed="${item.id === state.statuteId}">
@@ -289,7 +312,7 @@
                     ${st.meta.map(m => `
                         <div class="passport-row">
                             <span class="passport-label">${escapeHtml(m.label)}</span>
-                            <span class="passport-value">${escapeHtml(m.value)}</span>
+                            <span class="passport-value">${formatRichText(m.value)}</span>
                         </div>
                     `).join('')}
                 </div>
@@ -324,13 +347,19 @@
                 </div>
 
                 ${metaBlock}
+                <div class="hl-legend" aria-label="Позначення кольорових виділень у тексті">
+                    <span class="hl-legend-item"><mark class="hl-def">Визначення</mark></span>
+                    <span class="hl-legend-item"><span class="hl-key">Важливе</span></span>
+                    <span class="hl-legend-item"><strong class="hl-warn">Заборона / виняток</strong></span>
+                    <span class="hl-legend-item"><span class="hl-ok">Захист / право</span></span>
+                </div>
                 <div id="statute-flow-wrap">${buildStatuteFlowHtml(st, q)}</div>
                 <div class="statute-cards-stack" id="statute-cards-stack">
                     ${buildStatuteCardsHtml(st, q)}
                 </div>
 
-                <a class="official-source-link" href="${data.STATUTE_URL}" target="_blank" rel="noopener noreferrer">
-                    Офіційний текст Закону № 548-XIV (Верховна Рада України) ↗
+                <a class="official-source-link" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">
+                    ${escapeHtml(sourceLabel)} ↗
                 </a>
             `;
         }
@@ -347,8 +376,28 @@
             return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
         }
 
-        function renderLeaderAvatar(photo, name, variant, isUnannounced = false) {
-            const px = variant === 'sm' ? 42 : 68;
+        function renderLeaderAvatar(photo, name, variant, isUnannounced = false, photoIdx = -1) {
+            const px = variant === 'sm' ? 48 : 76;
+            if (photo && photoIdx >= 0) {
+                const iconPx = variant === 'sm' ? 10 : 12;
+                return `
+                    <button type="button" class="leader-avatar is-${variant} is-zoomable"
+                        data-photo-idx="${photoIdx}"
+                        aria-label="Збільшити фото: ${escapeHtml(name)}"
+                        title="Натисніть, щоб переглянути фото крупніше">
+                        <img src="${escapeHtml(photo)}" alt="${escapeHtml(name)}"
+                            width="${px}" height="${px}" loading="lazy" decoding="async" class="leader-avatar-img">
+                        <span class="avatar-zoom-badge" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="${iconPx}" height="${iconPx}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                                <line x1="11" y1="8" x2="11" y2="14"></line>
+                                <line x1="8" y1="11" x2="14" y2="11"></line>
+                            </svg>
+                        </span>
+                    </button>
+                `;
+            }
             if (photo) {
                 return `
                     <div class="leader-avatar is-${variant}">
@@ -368,6 +417,8 @@
         function buildLeadershipCardsHtml(q) {
             const leadership = data.LEADERSHIP;
             if (!leadership || !Array.isArray(leadership.groups)) return '';
+
+            state.visiblePhotos = [];
 
             const groups = leadership.groups.filter(g =>
                 state.leadershipGroup === 'all' || g.id === state.leadershipGroup
@@ -395,23 +446,50 @@
                 if (matchedItems.length === 0) return '';
 
                 const cardsHtml = matchedItems.map(item => {
+                    let leaderPhotoIdx = -1;
+                    if (item.photo) {
+                        leaderPhotoIdx = state.visiblePhotos.length;
+                        state.visiblePhotos.push({
+                            photo: item.photo,
+                            name: item.name,
+                            rank: item.rank || '',
+                            role: item.role,
+                            badge: item.badge,
+                            since: item.since || ''
+                        });
+                    }
+
                     const hasDeputies = Array.isArray(item.deputies) && item.deputies.length > 0;
                     const deputiesHtml = hasDeputies ? `
                         <div class="deputies-box">
                             <div class="deputies-title">${escapeHtml(item.deputiesTitle || 'Заступники')}</div>
                             <ul class="deputies-list" role="list">
-                                ${item.deputies.map(dep => `
-                                    <li class="deputy-row">
-                                        ${renderLeaderAvatar(dep.photo, dep.name, 'sm', false)}
-                                        <div class="deputy-info">
-                                            <div class="deputy-head">
-                                                <span class="deputy-name">${escapeHtml(dep.name)}</span>
-                                                ${dep.rank ? `<span class="deputy-rank">${escapeHtml(dep.rank)}</span>` : ''}
+                                ${item.deputies.map(dep => {
+                                    let depPhotoIdx = -1;
+                                    if (dep.photo) {
+                                        depPhotoIdx = state.visiblePhotos.length;
+                                        state.visiblePhotos.push({
+                                            photo: dep.photo,
+                                            name: dep.name,
+                                            rank: dep.rank || '',
+                                            role: dep.role,
+                                            badge: item.badge,
+                                            since: ''
+                                        });
+                                    }
+                                    return `
+                                        <li class="deputy-row">
+                                            ${renderLeaderAvatar(dep.photo, dep.name, 'sm', false, depPhotoIdx)}
+                                            <div class="deputy-info">
+                                                <div class="deputy-head">
+                                                    <span class="deputy-name">${escapeHtml(dep.name)}</span>
+                                                    ${dep.rank ? `<span class="deputy-rank">${escapeHtml(dep.rank)}</span>` : ''}
+                                                </div>
+                                                <span class="deputy-role">${escapeHtml(dep.role)}</span>
                                             </div>
-                                            <span class="deputy-role">${escapeHtml(dep.role)}</span>
-                                        </div>
-                                    </li>
-                                `).join('')}
+                                        </li>
+                                    `;
+                                }).join('')}
                             </ul>
                             ${item.deputiesNote ? `<p class="deputies-note">${escapeHtml(item.deputiesNote)}</p>` : ''}
                         </div>
@@ -428,7 +506,7 @@
                                 ${item.rank ? `<span class="leader-rank">${escapeHtml(item.rank)}</span>` : ''}
                             </div>
                             <div class="leader-profile">
-                                ${renderLeaderAvatar(item.photo, item.name, 'lg', Boolean(item.isUnannounced))}
+                                ${renderLeaderAvatar(item.photo, item.name, 'lg', Boolean(item.isUnannounced), leaderPhotoIdx)}
                                 <div class="leader-main">
                                     <div class="leader-role">${escapeHtml(item.role)}</div>
                                     <h5 class="leader-name ${item.isUnannounced ? 'is-muted' : ''}">${escapeHtml(item.name)}</h5>
@@ -499,6 +577,7 @@
                 </search>
 
                 <p class="leadership-notice">${escapeHtml(leadership.disclaimer)}</p>
+                <p class="leadership-photo-hint">Натисніть на будь-яке фото, щоб переглянути портрет крупніше</p>
 
                 <div class="statute-cards-stack" id="leadership-cards-stack">
                     ${buildLeadershipCardsHtml(q)}
@@ -520,6 +599,7 @@
                     <button type="button" class="hb-pill ${state.trainerTopic === 'all' ? 'is-active' : ''}" data-topic="all" aria-pressed="${state.trainerTopic === 'all'}">Усі (${data.FLASHCARDS.length})</button>
                     <button type="button" class="hb-pill ${state.trainerTopic === 'weapons' ? 'is-active' : ''}" data-topic="weapons" aria-pressed="${state.trainerTopic === 'weapons'}">ПМ і АКС-74У</button>
                     <button type="button" class="hb-pill ${state.trainerTopic === 'weapon_law' ? 'is-active' : ''}" data-topic="weapon_law" aria-pressed="${state.trainerTopic === 'weapon_law'}">Ст. 20–25</button>
+                    <button type="button" class="hb-pill ${state.trainerTopic === 'discipline' ? 'is-active' : ''}" data-topic="discipline" aria-pressed="${state.trainerTopic === 'discipline'}">Дисципліна</button>
                     <button type="button" class="hb-pill ${state.trainerTopic === 'duty' ? 'is-active' : ''}" data-topic="duty" aria-pressed="${state.trainerTopic === 'duty'}">Наряд</button>
                 </div>
 
@@ -552,7 +632,7 @@
                                 <span class="fc-top">
                                     <span class="study-badge">${escapeHtml(card.ref)}</span>
                                 </span>
-                                <span class="fc-answer">${escapeHtml(card.answer)}</span>
+                                <span class="fc-answer">${formatRichText(card.answer)}</span>
                                 <span class="fc-hint">Оцініть, наскільки впевнено ви знаєте відповідь</span>
                             </span>
                         </button>
@@ -587,6 +667,131 @@
                     el.setAttribute('aria-pressed', String(isActive));
                 }
             });
+        }
+
+        const photoDialog = document.getElementById('photo-dialog');
+        const photoDialogImg = document.getElementById('photo-dialog-img');
+        const photoDialogBadge = document.getElementById('photo-dialog-badge');
+        const photoDialogName = document.getElementById('photo-dialog-name');
+        const photoDialogRank = document.getElementById('photo-dialog-rank');
+        const photoDialogRole = document.getElementById('photo-dialog-role');
+        const photoDialogSince = document.getElementById('photo-dialog-since');
+        const photoDialogNav = document.getElementById('photo-dialog-nav');
+        const photoDialogPrev = document.getElementById('photo-dialog-prev');
+        const photoDialogNext = document.getElementById('photo-dialog-next');
+        const photoDialogCounter = document.getElementById('photo-dialog-counter');
+        const photoDialogStage = document.getElementById('photo-dialog-stage');
+
+        function openPhotoModalSafely() {
+            if (!photoDialog) return;
+            if (global.APP_DIALOG && typeof global.APP_DIALOG.open === 'function') {
+                global.APP_DIALOG.open(photoDialog);
+            } else if (!photoDialog.open) {
+                if (typeof photoDialog.showModal === 'function') photoDialog.showModal();
+                else photoDialog.setAttribute('open', '');
+            }
+        }
+
+        function showPhotoAt(index) {
+            const list = state.visiblePhotos;
+            if (!photoDialog || !Array.isArray(list) || list.length === 0) return;
+            const len = list.length;
+            const normIdx = ((index % len) + len) % len;
+            state.activePhotoIndex = normIdx;
+            const entry = list[normIdx];
+
+            if (photoDialogImg) {
+                photoDialogImg.src = entry.photo;
+                photoDialogImg.alt = entry.name || '';
+            }
+            if (photoDialogBadge) {
+                photoDialogBadge.textContent = entry.badge || 'Керівництво';
+            }
+            if (photoDialogName) {
+                photoDialogName.textContent = entry.name || '';
+            }
+            if (photoDialogRank) {
+                if (entry.rank) {
+                    photoDialogRank.textContent = entry.rank;
+                    photoDialogRank.hidden = false;
+                } else {
+                    photoDialogRank.textContent = '';
+                    photoDialogRank.hidden = true;
+                }
+            }
+            if (photoDialogRole) {
+                photoDialogRole.textContent = entry.role || '';
+            }
+            if (photoDialogSince) {
+                if (entry.since) {
+                    photoDialogSince.textContent = entry.since;
+                    photoDialogSince.hidden = false;
+                } else {
+                    photoDialogSince.textContent = '';
+                    photoDialogSince.hidden = true;
+                }
+            }
+            if (photoDialogCounter) {
+                photoDialogCounter.textContent = `${normIdx + 1} / ${len}`;
+            }
+            if (photoDialogNav) {
+                photoDialogNav.hidden = len <= 1;
+            }
+        }
+
+        if (photoDialog) {
+            if (global.APP_DIALOG && typeof global.APP_DIALOG.bindModal === 'function') {
+                global.APP_DIALOG.bindModal(photoDialog);
+            } else {
+                photoDialog.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-close-dialog]')) {
+                        if (typeof photoDialog.close === 'function') photoDialog.close();
+                        else photoDialog.removeAttribute('open');
+                    }
+                });
+            }
+
+            if (photoDialogPrev) {
+                photoDialogPrev.addEventListener('click', () => {
+                    showPhotoAt(state.activePhotoIndex - 1);
+                });
+            }
+            if (photoDialogNext) {
+                photoDialogNext.addEventListener('click', () => {
+                    showPhotoAt(state.activePhotoIndex + 1);
+                });
+            }
+
+            photoDialog.addEventListener('keydown', (e) => {
+                if (!photoDialog.open || state.visiblePhotos.length <= 1) return;
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    showPhotoAt(state.activePhotoIndex - 1);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    showPhotoAt(state.activePhotoIndex + 1);
+                }
+            });
+
+            if (photoDialogStage) {
+                let touchStartX = 0;
+                let touchStartY = 0;
+                photoDialogStage.addEventListener('touchstart', (e) => {
+                    if (e.touches && e.touches.length === 1) {
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                    }
+                }, { passive: true });
+                photoDialogStage.addEventListener('touchend', (e) => {
+                    if (!photoDialog.open || state.visiblePhotos.length <= 1) return;
+                    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    const dy = e.changedTouches[0].clientY - touchStartY;
+                    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                        showPhotoAt(state.activePhotoIndex + (dx < 0 ? 1 : -1));
+                    }
+                }, { passive: true });
+            }
         }
 
         function render(options = {}) {
@@ -725,6 +930,16 @@
             if (leadershipGroupBtn) {
                 state.leadershipGroup = leadershipGroupBtn.dataset.leadershipGroup;
                 render();
+                return;
+            }
+
+            const photoBtn = e.target.closest('[data-photo-idx]');
+            if (photoBtn) {
+                const idx = Number.parseInt(photoBtn.dataset.photoIdx, 10);
+                if (!Number.isNaN(idx)) {
+                    showPhotoAt(idx);
+                    openPhotoModalSafely();
+                }
                 return;
             }
 

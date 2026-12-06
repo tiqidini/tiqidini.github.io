@@ -16,7 +16,7 @@
     --font-display: 'Unbounded', 'Manrope', sans-serif;
     --read-scale: 1;
     --text-primary: #f4f8ff;
-    --text-reading: #e3edf9;
+    --text-reading: #d6e4f5;
     --text-secondary: #bfd2ea;
     --text-muted: #93accb;
     --mouse-x: 50%;
@@ -1598,7 +1598,8 @@ body {
     contain-intrinsic-block-size: auto 240px;
 }
 
-.study-card.tone-gold {
+.study-card.tone-gold,
+.article-card.tone-gold {
     background: linear-gradient(145deg, rgba(255, 215, 0, 0.11), rgba(255, 255, 255, 0.03));
     border-color: rgba(255, 215, 0, 0.34);
 }
@@ -1692,13 +1693,69 @@ body {
 }
 
 .point-lead {
-    color: var(--text-primary);
-    font-weight: 600;
+    color: #94d2ff;
+    font-weight: 700;
 }
 
 .point-arrow {
     color: var(--ua-gold);
     font-weight: 700;
+}
+
+/* Кольорове виділення визначень, ключових моментів, заборон та гарантій */
+.hl-def,
+.hl-key,
+.hl-warn,
+.hl-ok {
+    border-radius: 5px;
+    padding: 0.05em 0.34em;
+    font-weight: 600;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.hl-def {
+    color: #fff2a6;
+    background: rgba(255, 215, 0, 0.16);
+    border-bottom: 1.5px solid rgba(255, 215, 0, 0.72);
+}
+
+.hl-key {
+    color: #cceeff;
+    background: rgba(56, 189, 248, 0.17);
+    border-bottom: 1.5px solid rgba(56, 189, 248, 0.65);
+}
+
+.hl-warn {
+    color: #ffd6cc;
+    background: rgba(248, 113, 113, 0.19);
+    border-bottom: 1.5px solid rgba(248, 113, 113, 0.72);
+}
+
+.hl-ok {
+    color: #c8f7dc;
+    background: rgba(52, 211, 153, 0.17);
+    border-bottom: 1.5px solid rgba(52, 211, 153, 0.68);
+}
+
+.hl-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 9px 13px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.038);
+    border: 1px solid rgba(255, 255, 255, 0.095);
+    font-size: calc(0.76rem * var(--read-scale, 1));
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.hl-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .read-list-divided {
@@ -1794,6 +1851,20 @@ body {
     text-wrap: pretty;
 }
 
+.leadership-photo-hint {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.036);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: calc(0.79rem * var(--read-scale, 1));
+    line-height: 1.45;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .leadership-group {
     display: flex;
     flex-direction: column;
@@ -1865,6 +1936,7 @@ body {
 }
 
 .leader-avatar {
+    position: relative;
     flex-shrink: 0;
     overflow: hidden;
     display: flex;
@@ -1875,20 +1947,46 @@ body {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
 }
 
+button.leader-avatar.is-zoomable {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: zoom-in;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+button.leader-avatar.is-zoomable:hover {
+    border-color: rgba(255, 215, 0, 0.72);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 215, 0, 0.22);
+}
+
+button.leader-avatar.is-zoomable:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    button.leader-avatar.is-zoomable:hover {
+        transform: translateY(-1px) scale(1.03);
+    }
+}
+
 .leader-card.tone-gold .leader-avatar.is-lg {
     border-color: rgba(255, 215, 0, 0.5);
 }
 
 .leader-avatar.is-lg {
-    width: 68px;
-    height: 68px;
-    border-radius: 16px;
+    width: 76px;
+    height: 76px;
+    border-radius: 18px;
 }
 
 .leader-avatar.is-sm {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
     border-width: 1px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
 }
@@ -1899,6 +1997,40 @@ body {
     object-fit: cover;
     object-position: center top;
     display: block;
+}
+
+.avatar-zoom-badge {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 21px;
+    height: 21px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 14, 30, 0.86);
+    border: 1px solid rgba(255, 215, 0, 0.58);
+    color: #ffe77a;
+    font-size: 0.66rem;
+    line-height: 1;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.leader-avatar.is-sm .avatar-zoom-badge {
+    width: 17px;
+    height: 17px;
+    right: 2px;
+    bottom: 2px;
+    font-size: 0.56rem;
+}
+
+button.leader-avatar.is-zoomable:hover .avatar-zoom-badge {
+    background: rgba(0, 87, 183, 0.94);
+    color: #ffffff;
+    border-color: var(--ua-gold);
 }
 
 .leader-avatar.is-monogram {
@@ -2310,9 +2442,29 @@ body {
         text-underline-offset: 3px;
     }
 
-    .holiday-card-trigger:focus-visible {
+    .holiday-card-trigger:focus-visible,
+    button.leader-avatar.is-zoomable:focus-visible,
+    .photo-nav-btn:focus-visible {
         outline: 2px solid Highlight;
         outline-offset: 2px;
+    }
+
+    .hl-def,
+    .hl-key,
+    .hl-warn,
+    .hl-ok {
+        background: transparent;
+        color: CanvasText;
+        border: 1px solid CanvasText;
+        border-bottom-width: 2px;
+    }
+
+    .hl-def {
+        border-color: Highlight;
+    }
+
+    .hl-warn {
+        border-style: dashed;
     }
 }
 
@@ -2388,15 +2540,15 @@ body {
     }
 
     .leader-avatar.is-lg {
-        width: 60px;
-        height: 60px;
-        border-radius: 14px;
+        width: 66px;
+        height: 66px;
+        border-radius: 15px;
     }
 
     .leader-avatar.is-sm {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
     }
 
     .leadership-sources-grid {
@@ -2494,7 +2646,11 @@ body {
     transform: scale(0.95);
 }
 
-/* Нативні модальні вікна (<dialog>) для QR-коду та інструкції встановлення */
+/* Нативні модальні вікна (<dialog>) для QR-коду, встановлення та перегляду фото */
+.app-dialog:modal {
+    overscroll-behavior: contain;
+}
+
 .app-dialog {
     width: min(410px, calc(100vw - 28px));
     max-height: min(88dvh, 720px);
@@ -2511,30 +2667,229 @@ body {
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
 }
 
 .app-dialog[open] {
     display: flex;
     flex-direction: column;
     gap: 13px;
-    animation: dialogIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-dialog[open]:where(:not([data-closing])) {
+    opacity: 1;
+    overlay: auto;
+}
+
+@starting-style {
+    .app-dialog[open]:where(:not([data-closing])) {
+        opacity: 0;
+    }
 }
 
 .app-dialog::backdrop {
-    background: rgba(2, 8, 20, 0.76);
+    background: rgba(2, 8, 20, 0.78);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
 }
 
-@keyframes dialogIn {
-    from {
+.app-dialog[open]:where(:not([data-closing]))::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    .app-dialog[open]:where(:not([data-closing]))::backdrop {
         opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .app-dialog {
         transform: translateY(10px) scale(0.97);
     }
-    to {
-        opacity: 1;
+
+    .app-dialog[open]:where(:not([data-closing])) {
         transform: translateY(0) scale(1);
     }
+
+    @starting-style {
+        .app-dialog[open]:where(:not([data-closing])) {
+            transform: translateY(10px) scale(0.97);
+        }
+    }
+}
+
+/* Великий перегляд портретів керівництва (Lightbox) */
+.photo-dialog {
+    width: min(490px, calc(100vw - 24px));
+    max-height: min(92dvh, 780px);
+    padding: 18px 18px 16px;
+}
+
+.photo-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.photo-dialog-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #cde6ff;
+    background: rgba(0, 87, 183, 0.28);
+    border: 1px solid rgba(110, 178, 255, 0.36);
+    max-width: calc(100% - 46px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.photo-dialog-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.photo-dialog-stage {
+    position: relative;
+    width: min(100%, min(52dvh, 410px));
+    aspect-ratio: 1 / 1;
+    margin-inline: auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 24%, rgba(30, 76, 146, 0.48), rgba(6, 17, 36, 0.96));
+    border: 1.5px solid rgba(140, 196, 255, 0.34);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 14px 32px rgba(0, 0, 0, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y;
+}
+
+.photo-dialog-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.photo-dialog-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.048);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.photo-dialog-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+
+.photo-dialog-name {
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.photo-dialog-rank {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #ffe98a;
+    background: rgba(255, 215, 0, 0.14);
+    border: 1px solid rgba(255, 215, 0, 0.36);
+}
+
+.photo-dialog-role {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.46;
+    color: var(--text-reading);
+    text-wrap: pretty;
+}
+
+.photo-dialog-since {
+    margin: 0;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.photo-dialog-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+}
+
+.photo-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(140, 196, 255, 0.28);
+    background: rgba(255, 255, 255, 0.075);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+}
+
+.photo-nav-btn:hover:not(:disabled) {
+    background: rgba(0, 87, 183, 0.32);
+    border-color: rgba(140, 196, 255, 0.56);
+}
+
+.photo-nav-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.photo-dialog-counter {
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
 }
 
 .dialog-head {
@@ -2824,6 +3179,7 @@ body {
 .share-icon-btn:focus-visible,
 .dialog-close-btn:focus-visible,
 .dialog-btn:focus-visible,
+.photo-nav-btn:focus-visible,
 .os-tab-btn:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -2844,9 +3200,13 @@ body {
     .orb-deep,
     .logo-medallion,
     .tab-panel,
-    .holiday-origin-panel,
-    .app-dialog[open] {
+    .holiday-origin-panel {
         animation: none !important;
+    }
+
+    .app-dialog,
+    .app-dialog::backdrop {
+        transition-duration: 0.1s !important;
     }
 
     .card-scene {

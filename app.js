@@ -442,6 +442,101 @@ document.addEventListener('DOMContentLoaded', () => {
     renderHolidaySpotlight(holidayData);
     renderHolidaysList(holidayData, currentCategory, currentSearch, expandedHolidayIds);
 
+    // Загальні утиліти для нативних модальних вікон (<dialog>) за Modern Web Guidance
+    let supportsDisplayTransition;
+    const canTransitionDisplay = () => {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+    };
+
+    const supportsTopLayerExit = () => Boolean(
+        window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay()
+    );
+
+    const openDialogSafely = (dialog) => {
+        if (!dialog) return;
+        dialog.removeAttribute('data-closing');
+        if (dialog.open) return;
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    };
+
+    const closeDialogSafely = async (dialog) => {
+        if (!dialog || !dialog.open || dialog.hasAttribute('data-closing')) return;
+        if (typeof dialog.close === 'function') {
+            if (!supportsTopLayerExit() && typeof dialog.getAnimations === 'function') {
+                dialog.setAttribute('data-closing', '');
+                const animations = dialog.getAnimations({ subtree: true });
+                if (animations.length > 0) {
+                    await Promise.race([
+                        Promise.allSettled(animations.map(a => a.finished)),
+                        new Promise(resolve => setTimeout(resolve, 500))
+                    ]);
+                }
+                if (!dialog.hasAttribute('data-closing')) return;
+                dialog.removeAttribute('data-closing');
+            }
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+    };
+
+    const bindModal = (dialog) => {
+        if (!dialog || dialog.dataset.mwgBound === '1') return;
+        dialog.dataset.mwgBound = '1';
+
+        dialog.addEventListener('click', (e) => {
+            if (e.target.closest('[data-close-dialog]')) {
+                closeDialogSafely(dialog);
+            }
+        });
+
+        dialog.addEventListener('cancel', (e) => {
+            if (!supportsTopLayerExit()) {
+                e.preventDefault();
+                closeDialogSafely(dialog);
+            }
+        });
+
+        // Fallback для браузерів без підтримки closedby="any" (наприклад, Safari)
+        if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutsideDialog = (e) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (e) => {
+                pressedOutside = isOutsideDialog(e);
+            });
+            dialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutsideDialog(e)) {
+                    closeDialogSafely(dialog);
+                }
+                pressedOutside = false;
+            });
+        }
+    };
+
+    window.APP_DIALOG = {
+        open: openDialogSafely,
+        close: closeDialogSafely,
+        bindModal
+    };
+
     if (typeof window.initHandbook === 'function') {
         window.initHandbook();
     }
@@ -636,8 +731,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Версія, дата збірки, вікно «Поділитися» (QR) та інструкція встановлення PWA
     const APP_META = {
-        version: '3.7.0',
-        buildDate: '02.12.2026',
+        version: '3.8.0',
+        buildDate: '06.12.2026',
         installUrl: 'https://tiqidini.github.io/?install=1'
     };
 
@@ -688,24 +783,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (focusTab && activeBtn) activeBtn.focus();
     };
 
-    const openDialogSafely = (dialog) => {
-        if (!dialog || dialog.open) return;
-        if (typeof dialog.showModal === 'function') {
-            dialog.showModal();
-        } else {
-            dialog.setAttribute('open', '');
-        }
-    };
-
-    const closeDialogSafely = (dialog) => {
-        if (!dialog || !dialog.open) return;
-        if (typeof dialog.close === 'function') {
-            dialog.close();
-        } else {
-            dialog.removeAttribute('open');
-        }
-    };
-
     const openInstallGuide = () => {
         setInstallOsTab(detectPlatformOs());
         if (installedBadge) {
@@ -714,15 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
         openDialogSafely(installDialog);
     };
 
-    // Закриття діалогів по кнопці [data-close-dialog] та по кліку на затемнений фон (backdrop)
-    [shareDialog, installDialog].forEach(dialog => {
-        if (!dialog) return;
-        dialog.addEventListener('click', (e) => {
-            if (e.target === dialog || e.target.closest('[data-close-dialog]')) {
-                closeDialogSafely(dialog);
-            }
-        });
-    });
+    [shareDialog, installDialog].forEach(bindModal);
 
     // При закритті інструкції прибираємо ?install=1 з адресного рядка, щоб не показувати повторно
     if (installDialog) {
@@ -744,8 +813,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (openInstallFromShareBtn) {
-        openInstallFromShareBtn.addEventListener('click', () => {
-            closeDialogSafely(shareDialog);
+        openInstallFromShareBtn.addEventListener('click', async () => {
+            await closeDialogSafely(shareDialog);
             openInstallGuide();
         });
     }
