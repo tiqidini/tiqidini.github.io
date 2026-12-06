@@ -16,7 +16,7 @@
     --font-display: 'Unbounded', 'Manrope', sans-serif;
     --read-scale: 1;
     --text-primary: #f4f8ff;
-    --text-reading: #d6e4f5;
+    --text-reading: #e3edf9;
     --text-secondary: #bfd2ea;
     --text-muted: #93accb;
     --mouse-x: 50%;
@@ -1693,8 +1693,8 @@ body {
 }
 
 .point-lead {
-    color: #94d2ff;
-    font-weight: 700;
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .point-arrow {
@@ -1702,60 +1702,16 @@ body {
     font-weight: 700;
 }
 
-/* Кольорове виділення визначень, ключових моментів, заборон та гарантій */
-.hl-def,
-.hl-key,
-.hl-warn,
-.hl-ok {
-    border-radius: 5px;
-    padding: 0.05em 0.34em;
-    font-weight: 600;
+/* Кольорове виділення визначень у тексті */
+.hl-def {
+    color: #ffe875;
+    background: rgba(255, 215, 0, 0.13);
+    border-bottom: 1.5px solid rgba(255, 215, 0, 0.65);
+    border-radius: 4px;
+    padding: 0.03em 0.3em;
+    font-weight: 700;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-}
-
-.hl-def {
-    color: #fff2a6;
-    background: rgba(255, 215, 0, 0.16);
-    border-bottom: 1.5px solid rgba(255, 215, 0, 0.72);
-}
-
-.hl-key {
-    color: #cceeff;
-    background: rgba(56, 189, 248, 0.17);
-    border-bottom: 1.5px solid rgba(56, 189, 248, 0.65);
-}
-
-.hl-warn {
-    color: #ffd6cc;
-    background: rgba(248, 113, 113, 0.19);
-    border-bottom: 1.5px solid rgba(248, 113, 113, 0.72);
-}
-
-.hl-ok {
-    color: #c8f7dc;
-    background: rgba(52, 211, 153, 0.17);
-    border-bottom: 1.5px solid rgba(52, 211, 153, 0.68);
-}
-
-.hl-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 14px;
-    padding: 9px 13px;
-    border-radius: 13px;
-    background: rgba(255, 255, 255, 0.038);
-    border: 1px solid rgba(255, 255, 255, 0.095);
-    font-size: calc(0.76rem * var(--read-scale, 1));
-    line-height: 1.45;
-    color: var(--text-secondary);
-}
-
-.hl-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
 }
 
 .read-list-divided {
@@ -2449,22 +2405,11 @@ button.leader-avatar.is-zoomable:hover .avatar-zoom-badge {
         outline-offset: 2px;
     }
 
-    .hl-def,
-    .hl-key,
-    .hl-warn,
-    .hl-ok {
+    .hl-def {
         background: transparent;
         color: CanvasText;
-        border: 1px solid CanvasText;
+        border: 1px solid Highlight;
         border-bottom-width: 2px;
-    }
-
-    .hl-def {
-        border-color: Highlight;
-    }
-
-    .hl-warn {
-        border-style: dashed;
     }
 }
 

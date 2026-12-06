@@ -9,18 +9,14 @@
             .replace(/"/g, '&quot;');
     }
 
-    const MARKER_RE = /(?:==|\[\[|\]\]|\{\{|\}\}|\+\+)/;
+    const MARKER_RE = /==/;
 
     function stripHighlightMarkup(str) {
-        return String(str || '').replace(/==|\[\[|\]\]|\{\{|\}\}|\+\+/g, '');
+        return String(str || '').replace(/==/g, '');
     }
 
     function formatRichText(str) {
-        return escapeHtml(str)
-            .replace(/==([\s\S]+?)==/g, '<mark class="hl-def">$1</mark>')
-            .replace(/\[\[([\s\S]+?)\]\]/g, '<span class="hl-key">$1</span>')
-            .replace(/\{\{([\s\S]+?)\}\}/g, '<strong class="hl-warn">$1</strong>')
-            .replace(/\+\+([\s\S]+?)\+\+/g, '<span class="hl-ok">$1</span>');
+        return escapeHtml(str).replace(/==([\s\S]+?)==/g, '<mark class="hl-def">$1</mark>');
     }
 
     const FONT_SCALES = {
@@ -41,7 +37,7 @@
 
     function formatLeadText(text) {
         const raw = String(text);
-        if (/^(?:==|\[\[|\{\{|\+\+)/.test(raw)) {
+        if (/^==/.test(raw)) {
             return formatRichText(raw);
         }
 
@@ -347,12 +343,6 @@
                 </div>
 
                 ${metaBlock}
-                <div class="hl-legend" aria-label="Позначення кольорових виділень у тексті">
-                    <span class="hl-legend-item"><mark class="hl-def">Визначення</mark></span>
-                    <span class="hl-legend-item"><span class="hl-key">Важливе</span></span>
-                    <span class="hl-legend-item"><strong class="hl-warn">Заборона / виняток</strong></span>
-                    <span class="hl-legend-item"><span class="hl-ok">Захист / право</span></span>
-                </div>
                 <div id="statute-flow-wrap">${buildStatuteFlowHtml(st, q)}</div>
                 <div class="statute-cards-stack" id="statute-cards-stack">
                     ${buildStatuteCardsHtml(st, q)}
