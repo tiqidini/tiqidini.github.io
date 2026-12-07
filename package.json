@@ -1,0 +1,11 @@
+{
+  "name": "heroic-counter-pwa",
+  "version": "3.8.3",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node --check server.mjs && node --check app.js && node --check holidays.js && node --check handbook-data.js && node --check handbook.js && node --check weapon-svg.js && node --check service-worker.js",
+    "lint": "node --check server.mjs && node --check app.js && node --check holidays.js && node --check handbook-data.js && node --check handbook.js && node --check weapon-svg.js && node --check service-worker.js"
+  }
+}

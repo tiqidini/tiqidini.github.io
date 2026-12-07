@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v14';
+const CACHE_NAME = 'heroic-counter-v16';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
@@ -13,7 +13,40 @@ const urlsToCache = [
     './emblem.webp',
     './icon-192.png',
     './icon-512.png',
-    './qr-install.svg'
+    './qr-install.svg',
+    './leaders/air-cherevashenko.webp',
+    './leaders/air.webp',
+    './leaders/assault.webp',
+    './leaders/cinc.webp',
+    './leaders/csm.webp',
+    './leaders/cyber.webp',
+    './leaders/dshv-tkachuk.webp',
+    './leaders/dshv.webp',
+    './leaders/gs-shevchenko.webp',
+    './leaders/gs-sobko.webp',
+    './leaders/gs.webp',
+    './leaders/land.webp',
+    './leaders/logistics.webp',
+    './leaders/medical.webp',
+    './leaders/mod-banik.webp',
+    './leaders/mod-boiev.webp',
+    './leaders/mod-halan.webp',
+    './leaders/mod-hvozdiar.webp',
+    './leaders/mod-moisiuk.webp',
+    './leaders/mod-plachynta.webp',
+    './leaders/mod-reva.webp',
+    './leaders/mod-stetsiuk.webp',
+    './leaders/mod-vyskub.webp',
+    './leaders/mod.webp',
+    './leaders/navy-sukharevskyi.webp',
+    './leaders/navy-tarasov.webp',
+    './leaders/navy.webp',
+    './leaders/pm.webp',
+    './leaders/president.webp',
+    './leaders/sbs.webp',
+    './leaders/support.webp',
+    './leaders/tro-chudzhanovskyi.webp',
+    './leaders/tro.webp'
 ];
 
 self.addEventListener('install', function (event) {
