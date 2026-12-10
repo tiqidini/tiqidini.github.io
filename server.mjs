@@ -87,14 +87,20 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const isAsset = ext === '.webp' || ext === '.png' || ext === '.svg' || ext === '.ico';
-    const cacheControl = isAsset ? 'public, max-age=3600' : 'no-cache';
+    const isSw = path.basename(filePath) === 'service-worker.js';
+    const cacheControl = isSw ? 'no-store' : (isAsset ? 'public, max-age=3600' : 'no-cache');
 
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': contentType,
       'Content-Length': stat.size,
       'Cache-Control': cacheControl,
       'X-Content-Type-Options': 'nosniff',
-    });
+    };
+    if (isSw) {
+      headers['Service-Worker-Allowed'] = '/';
+    }
+
+    res.writeHead(200, headers);
 
     if (req.method === 'HEAD') {
       res.end();

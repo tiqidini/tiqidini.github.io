@@ -709,8 +709,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 60000);
 
-    // Service Worker з автооновленням при зміні версії
-    if ('serviceWorker' in navigator) {
+    // Service Worker з автооновленням при зміні версії (лише поза iframe-прев'ю)
+    const isEmbeddedFrame = (() => {
+        try {
+            return window.self !== window.top;
+        } catch {
+            return true;
+        }
+    })();
+    const isPreviewProxyHost = /^ais-(dev|pre)-/.test(window.location.hostname);
+
+    if ('serviceWorker' in navigator && !isEmbeddedFrame && !isPreviewProxyHost) {
         const hadController = Boolean(navigator.serviceWorker.controller);
         let isRefreshing = false;
 
@@ -720,19 +729,21 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('service-worker.js')
-            .then(registration => {
-                registration.update();
-            })
-            .catch(err => {
-                console.log('ServiceWorker registration failed: ', err);
-            });
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(registration => {
+                    return registration.update().catch(() => {});
+                })
+                .catch(() => {
+                    // Тиха відмова у середовищах із забороненим Service Worker
+                });
+        }, { once: true });
     }
 
     // Версія, дата збірки, вікно «Поділитися» (QR) та інструкція встановлення PWA
     const APP_META = {
-        version: '3.8.3',
-        buildDate: '07.12.2026',
+        version: '3.9.0',
+        buildDate: '10.12.2026',
         installUrl: 'https://tiqidini.github.io/?install=1'
     };
 

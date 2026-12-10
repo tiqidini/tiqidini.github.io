@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v16';
+const CACHE_NAME = 'heroic-counter-v17';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
@@ -13,7 +13,10 @@ const urlsToCache = [
     './emblem.webp',
     './icon-192.png',
     './icon-512.png',
+    './og-image.jpg',
     './qr-install.svg',
+    './weapons/pm-blueprint.webp',
+    './weapons/aks74u-blueprint.webp',
     './leaders/air-cherevashenko.webp',
     './leaders/air.webp',
     './leaders/assault.webp',

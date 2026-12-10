@@ -1219,20 +1219,57 @@ body {
     stroke-width: 3.6;
 }
 
+.svg-part .part-hotspot {
+    fill: rgba(140, 196, 255, 0.01);
+    stroke: transparent;
+    stroke-width: 2;
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.svg-part .pin-leader {
+    stroke: rgba(162, 206, 255, 0.42);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    pointer-events: none;
+    transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.svg-part:hover .part-hotspot {
+    fill: rgba(140, 196, 255, 0.14);
+    stroke: rgba(190, 224, 255, 0.72);
+}
+
+.svg-part:hover .pin-leader {
+    stroke: rgba(255, 255, 255, 0.85);
+}
+
+.svg-part.is-active .part-hotspot {
+    fill: rgba(255, 215, 0, 0.2);
+    stroke: var(--ua-gold);
+    stroke-width: 2.5;
+}
+
+.svg-part.is-active .pin-leader {
+    stroke: var(--ua-gold);
+    stroke-width: 2.2;
+    stroke-dasharray: none;
+}
+
 .svg-pin {
     cursor: pointer;
 }
 
 .svg-pin .pin-circle {
-    fill: #0c2650;
-    stroke: rgba(162, 206, 255, 0.85);
-    stroke-width: 2;
+    fill: rgba(8, 24, 52, 0.92);
+    stroke: rgba(162, 206, 255, 0.9);
+    stroke-width: 2.2;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
     transition: fill 0.2s ease, stroke 0.2s ease;
 }
 
 .svg-pin .pin-num {
     font-family: var(--font-heading);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     fill: #ffffff;
     pointer-events: none;
