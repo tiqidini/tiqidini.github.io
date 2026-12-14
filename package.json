@@ -1,6 +1,6 @@
 {
   "name": "heroic-counter-pwa",
-  "version": "3.9.0",
+  "version": "3.9.1",
   "private": true,
   "scripts": {
     "dev": "node server.mjs",

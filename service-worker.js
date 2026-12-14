@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v17';
+const CACHE_NAME = 'heroic-counter-v18';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
@@ -41,6 +41,7 @@ const urlsToCache = [
     './leaders/mod-stetsiuk.webp',
     './leaders/mod-vyskub.webp',
     './leaders/mod.webp',
+    './leaders/navy-shatalov.webp',
     './leaders/navy-sukharevskyi.webp',
     './leaders/navy-tarasov.webp',
     './leaders/navy.webp',

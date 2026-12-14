@@ -742,8 +742,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Версія, дата збірки, вікно «Поділитися» (QR) та інструкція встановлення PWA
     const APP_META = {
-        version: '3.9.0',
-        buildDate: '10.12.2026',
+        version: '3.9.1',
+        buildDate: '14.12.2026',
         installUrl: 'https://tiqidini.github.io/?install=1'
     };
 
