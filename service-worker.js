@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heroic-counter-v18';
+const CACHE_NAME = 'heroic-counter-v19';
 const FONT_CACHE_NAME = 'heroic-fonts-v1';
 const urlsToCache = [
     './',
